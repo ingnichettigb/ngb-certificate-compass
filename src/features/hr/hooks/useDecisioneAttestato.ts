@@ -11,6 +11,8 @@
  *   - Rev 6 (2026-10-28 14:25): Ripristinata normalizzazione data corso a YYYY-MM-DD (input type=date).
  *   - Rev 7 (2026-10-29 13:25): Azione sdoppiaCorso a due passaggi (copia PDF + nuovo attestato, poi rinomina originale).
  *   - Rev 8 (2026-10-30 20:30): Errori di rinomina/copia distinti (nessuna cartella, permesso di scrittura, non trovato).
+ *   - Rev 9 (2026-12-01 16:20): Nome file con la convenzione unica dell'archivio; per i file nel Cloud (Modulo auto invio)
+ *     «Approva e rinomina» chiede la cartella del PC, salva la copia rinominata e sposta il file nell'archivio Cloud.
  */
 import { useState } from "react";
 import { toast } from "sonner";
@@ -23,7 +25,8 @@ import {
   type Stato,
   type TipoCorso,
 } from "@/lib/api";
-import { rinominaFileNelPercorso, duplicaFileNelPercorso } from "@/lib/api/cartelle-multiple";
+import { rinominaFileNelPercorso, duplicaFileNelPercorso, percorsoNelCloud } from "@/lib/api/cartelle-multiple";
+import { archiviaFileDalCloud, chiediCartellaDestinazione } from "../archivia-da-cloud";
 import { mostraErroreRinomina } from "@/features/cartelle/avvisi-cartella";
 import { generaNomeFileRinominato } from "../nome-file-validazione";
 import {
@@ -87,6 +90,34 @@ export function useDecisioneAttestato({
     }
   }
 
+  /** File nel Cloud: chiede dove salvarlo sul PC, lo rinomina, lo archivia nel Cloud e approva. */
+  async function approvaEArchiviaDalCloud(percorso: string) {
+    if (!d) return void toast.error("Lavoratore non trovato per questo attestato");
+    if (!tipoCorsoId || !dataCorso) return void toast.error("Seleziona tipo corso e data prima di archiviare");
+    const cartella = await chiediCartellaDestinazione();
+    setBusy(true);
+    try {
+      const nuovoNome = generaNomeFileRinominato(attestato, corsoSelezionato, dataCorso, percorso);
+      const esito = await archiviaFileDalCloud({ percorsoAttuale: percorso, nuovoNome, dipendente: d, cartella });
+      const agg = await aggiornaAttestato(attestato.id, {
+        tipo_corso_id: tipoCorsoId,
+        data_corso: dataCorso,
+        ore_dichiarate: ore ? Number(ore) : null,
+        stato_validazione: "Approvato",
+        url_foto_fronte: esito.percorsoCloud,
+        data_validazione: new Date().toISOString(),
+      });
+      const email = descrizioneEsito(inviaEmail, inviaEmail ? apriEmailEsito(agg, "Approvato") : false);
+      const dove = esito.cartellaLocale ? `Copia sul PC in «${esito.cartellaLocale}».` : "Copia sul PC non salvata (cartella non scelta).";
+      toast.success("Attestato approvato e archiviato", { description: `${nuovoNome}. ${dove} ${email}` });
+      onChanged();
+    } catch (e) {
+      toast.error("Errore durante l'archiviazione", { description: String(e) });
+    } finally {
+      setBusy(false);
+    }
+  }
+
   /** Rinomina il file nella cartella originaria del link, aggiorna il link nel DB e approva. */
   async function approvaERinomina() {
     const linkOriginale = attestato.url_foto_fronte?.trim() || attestato.url_foto_retro?.trim();
@@ -95,9 +126,14 @@ export function useDecisioneAttestato({
       return;
     }
 
+    if (percorsoNelCloud(linkOriginale) && !linkOriginale.startsWith("Coda/")) {
+      await approvaEArchiviaDalCloud(linkOriginale);
+      return;
+    }
+
     setBusy(true);
     try {
-      const nuovoNome = generaNomeFileRinominato(attestato, corsoSelezionato, ore);
+      const nuovoNome = generaNomeFileRinominato(attestato, corsoSelezionato, dataCorso, linkOriginale);
 
       // 1. Rinomina fisica del file sul disco nella cartella da cui proviene il link
       const esitoRinomina = await rinominaFileNelPercorso(linkOriginale, nuovoNome);
@@ -153,7 +189,7 @@ export function useDecisioneAttestato({
     if (!tipoCorsoId || !dataCorso) return void toast.error("Seleziona tipo corso e data del 1° corso");
     setBusy(true);
     try {
-      const nome = generaNomeFileRinominato(attestato, corsoSelezionato, ore);
+      const nome = generaNomeFileRinominato(attestato, corsoSelezionato, dataCorso, link);
       const copia = await duplicaFileNelPercorso(link, nome);
       if (!copia.success) {
         mostraErroreRinomina("Impossibile creare la copia del PDF", copia);

@@ -17,6 +17,7 @@
  *   - Rev 12 (2026-11-01 12:20): Aggiunta gestione percorsi completi per cartelle secondarie (aggiornaPercorsoCartella).
  *   Rev 13 (2026-11-07): Diviso in file per responsabilità (cartelle-*.ts); questo file riesporta gli stessi nomi di prima.
  *   Rev 14 (2026-11-22): Riesportata cercaInTutteLeCartelleConEsito (ricerca con avanzamento e annullamento).
+ *   Rev 15 (2026-12-01 16:20): Riesportata percorsoNelCloud.
  */
 
 export { verificaPermessi, apriFileLocale } from "./cartella-locale";
@@ -26,7 +27,7 @@ export { apriFileConControllo, apriDaPercorsoInTutte, recuperaFileDaPercorsoInTu
 export type { MotivoApertura, EsitoApertura } from "./cartelle-apertura";
 export { rinominaFileNelPercorso, duplicaFileNelPercorso } from "./cartelle-rinomina";
 export type { MotivoRinomina, EsitoRinomina } from "./cartelle-rinomina";
-export { risolviDocumentoAttestato } from "./cartelle-risoluzione";
+export { risolviDocumentoAttestato, percorsoNelCloud } from "./cartelle-risoluzione";
 export type { RisoluzioneDocumento } from "./cartelle-risoluzione";
 export { getUltimaCartella, setUltimaCartella, getUltimaCartellaSalvataggio, salvaInCartellaSceltaEsito, preautorizzaCartellaScelta, salvaInCartellaScelta, salvaInCartellaSpecifica } from "./cartelle-salvataggio";
 export type { EsitoSalvataggioLocale } from "./cartelle-salvataggio";

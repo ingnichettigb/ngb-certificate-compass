@@ -13,6 +13,7 @@
  *   - Rev 13 (2026-11-04 08:40): Colonna N° progressiva, intestazione fissa e scorrimento orizzontale.
  *   - Rev 14 (2026-11-06 18:37): Nuova colonna ordinabile "Ore" posizionata dopo "Scadenza".
  *   - Rev 15 (2026-11-20): Ordine per gruppo (predefinito) con sfondo tenue e intestazione per ogni gruppo di corsi.
+ *   - Rev 16 (2026-12-01 16:20): «Vedi» apre dal Cloud anche le foto inviate dal Modulo auto invio.
  */
 import { Fragment, useMemo, useState } from "react";
 import { Search, RefreshCw, Unlink, Pencil, Trash2, Eye } from "lucide-react";
@@ -40,7 +41,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { apriDaPercorsoInTutte, apriFileConControllo } from "@/lib/api/cartelle-multiple";
+import { apriDaPercorsoInTutte, apriFileConControllo, percorsoNelCloud } from "@/lib/api/cartelle-multiple";
 import { avvisoNessunaCartella, avvisoPermesso, avvisoPopupBloccato } from "@/features/cartelle/avvisi-cartella";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -72,7 +73,7 @@ export function TabellaAttestati({
   async function apriDocumento(att: Attestato) {
     const percorso = att.url_foto_fronte ?? "";
     try {
-      if (percorso.startsWith("Archivio Attestati") || percorso.startsWith("Coda/")) {
+      if (percorsoNelCloud(percorso)) {
         const { data } = await supabase.storage.from("attestati").createSignedUrl(percorso, 3600);
         if (data?.signedUrl) {
           window.open(data.signedUrl, "_blank", "noopener");
