@@ -5,6 +5,8 @@
  * Revisioni:
  *   - Rev 2 (2026-10-30 20:30): Copia locale: permesso chiesto subito al clic, esito esplicito (nessuna cartella / permesso)
  *     con pulsante «Autorizza e riprova»; il messaggio finale dice se la copia locale non è stata salvata.
+ *   - Rev 3 (2026-12-01 16:25): Nome file con la convenzione unica dell'archivio «CODICE - AAAA-MM_COGNOME_NOME_CF_CORSO.pdf»
+ *     (codice dal catalogo corsi; «CORSO» se il tipo è «Altro»), usato sia online sia nella copia sul PC.
  */
 import {
   salvaInCartellaSceltaEsito,
@@ -17,18 +19,21 @@ import { toast } from "sonner";
 import {
   caricaDocumento,
   cartellaDipendente,
-  nomeFilePdf,
   supportaCartellaLocale,
   type Dipendente,
+  type TipoCorso,
 } from "@/lib/api";
+import { nomeFileStandard } from "@/features/operatore/nome-file";
 
 export function useCaricamentoAttestato({
   dipendente,
+  corsi = [],
   open,
   onOpenChange,
   onDone,
 }: {
   dipendente: Dipendente;
+  corsi?: TipoCorso[];
   open: boolean;
   onOpenChange: (v: boolean) => void;
   onDone: () => void;
@@ -68,8 +73,16 @@ export function useCaricamentoAttestato({
   const etichetta = tipo === "Altro" ? altro.trim() : tipo;
   const nomeFinale = useMemo(() => {
     if (!etichetta || !dataCorso || !scadenza || !file) return null;
-    return nomeFilePdf(dipendente.cognome, dipendente.nome, etichetta, dataCorso, dipendente.codice_fiscale);
-  }, [etichetta, dataCorso, scadenza, file, dipendente]);
+    const codice = tipo === "Altro" ? "" : corsi.find((c) => c.nome_corso === tipo)?.codice ?? "";
+    return nomeFileStandard({
+      data_corso: dataCorso,
+      cognome: dipendente.cognome.trim().toUpperCase(),
+      nome: dipendente.nome.trim().toUpperCase(),
+      codice_fiscale: dipendente.codice_fiscale.trim().toUpperCase(),
+      tipo_corso_nome: etichetta,
+      tipo_corso_codice: codice,
+    });
+  }, [etichetta, tipo, corsi, dataCorso, scadenza, file, dipendente]);
 
   function accetta(f: File | null | undefined) {
     if (!f) return;
@@ -123,6 +136,7 @@ export function useCaricamentoAttestato({
         dataCorso,
         dataScadenza: scadenza,
         file,
+        nomeFile,
       });
       let copiaLocaleSalvata = true;
       if (anchLocale) {

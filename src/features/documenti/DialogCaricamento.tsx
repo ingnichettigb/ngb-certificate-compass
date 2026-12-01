@@ -10,6 +10,7 @@
  *            badge colorati per argomento, codice standard e ricalcolo automatico della scadenza.
  *   - Rev 4 (2026-11-22): Elenco corsi con pulsanti delle categorie (dal database), ricerca, ultimo scelto per primo,
  *            corsi e poi aggiornamenti (SelettoreCorso). Badge per argomento, «Altro» e ricalcolo scadenza invariati.
+ *   - Rev 5 (2026-12-01 16:25): Catalogo corsi passato al caricamento: il nome file usa la convenzione unica con il codice corso.
  */
 import { SceltaCartellaSalvataggio } from "./SceltaCartellaSalvataggio";
 import { useRef } from "react";
@@ -48,6 +49,10 @@ export function DialogCaricamento({
   onDone: () => void;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
+  const { data: corsi = [], isLoading: isLoadingCorsi } = useQuery({
+    queryKey: ["tipi_corso"],
+    queryFn: getTipiCorso,
+  });
   const {
     tipo, setTipo,
     altro, setAltro,
@@ -62,13 +67,9 @@ export function DialogCaricamento({
     nomeFinale,
     accetta,
     conferma,
-  } = useCaricamentoAttestato({ dipendente, open, onOpenChange, onDone });
+  } = useCaricamentoAttestato({ dipendente, corsi, open, onOpenChange, onDone });
   const { stato: statoCartelle, aggiorna: aggiornaStatoCartelle } = useStatoCartelle();
 
-  const { data: corsi = [], isLoading: isLoadingCorsi } = useQuery({
-    queryKey: ["tipi_corso"],
-    queryFn: getTipiCorso,
-  });
   const legami = useLegamiCorsi(open);
 
   function ricalcolaScadenza(nomeCorso: string, dataRif: string) {

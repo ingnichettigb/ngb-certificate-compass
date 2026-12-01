@@ -2,6 +2,8 @@
  * File:      documenti.ts
  * Percorso:  src/lib/api/documenti.ts
  * Documenti PDF degli attestati e nomi file standard.
+ * Revisioni:
+ *   - Rev 2 (2026-12-01 16:25): caricaDocumento accetta il nome file già calcolato (convenzione unica dell'archivio).
  */
 import { supabase } from "@/integrations/supabase/client";
 import type { Dipendente } from "./dipendenti";
@@ -85,10 +87,12 @@ export async function caricaDocumento(input: {
   dataCorso: string; // Data di emanazione / rilascio dell'attestato
   dataScadenza: string; // Data di scadenza per il registro
   file: File;
+  /** Nome già calcolato con la convenzione dell'archivio; se assente si usa nomeFilePdf. */
+  nomeFile?: string;
 }) {
   const etichetta =
     input.tipo === "Altro" && input.tipoPersonalizzato ? input.tipoPersonalizzato : input.tipo;
-  const nome = nomeFilePdf(
+  const nome = input.nomeFile ?? nomeFilePdf(
     input.dipendente.cognome,
     input.dipendente.nome,
     etichetta,
