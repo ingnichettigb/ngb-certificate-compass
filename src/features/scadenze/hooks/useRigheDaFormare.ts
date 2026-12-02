@@ -8,6 +8,7 @@
  * della matrice abilitazioni e ruoli (vedi obblighi-matrice.ts e da-formare.ts).
  * Revisioni:
  * - Rev 1 (28/11/2026 10:01): Prima stesura.
+ * - Rev 2 (02/12/2026 10:30): Passa «includiCessati» al calcolo.
  */
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -25,12 +26,14 @@ export function useRigheDaFormare({
   assegnazioni,
   ruoli,
   regole,
+  includiCessati = false,
 }: {
   attivo: boolean;
   attestati: Attestato[];
   assegnazioni: AssegnazioneRuolo[];
   ruoli: RuoloSicurezza[];
   regole: RegolaRuoloCorso[] | undefined;
+  includiCessati?: boolean;
 }): { righe: RigaScadenzaDati[]; isLoading: boolean } {
   // Grado di rischio della ditta (decide quali regole valgono): letto solo a vista attiva, con la cache condivisa della matrice.
   const { data: ditta } = useQuery({ queryKey: CHIAVE_DITTA, queryFn: getDitta, staleTime: 60_000, retry: 1, enabled: attivo });
@@ -51,8 +54,8 @@ export function useRigheDaFormare({
   const righe = useMemo(() => {
     if (!attivo) return [];
     const obblighi = creaValutatoreObblighi({ attestati, assegnazioni, ruoli, regole, contesto });
-    return calcolaRigheDaFormare({ dipendenti, corsi: tipiCorso, attestati, ...obblighi, oggi: new Date() });
-  }, [attivo, attestati, assegnazioni, ruoli, regole, contesto, dipendenti, tipiCorso]);
+    return calcolaRigheDaFormare({ dipendenti, corsi: tipiCorso, attestati, ...obblighi, oggi: new Date(), includiCessati });
+  }, [attivo, attestati, assegnazioni, ruoli, regole, contesto, dipendenti, tipiCorso, includiCessati]);
 
   return { righe, isLoading: attivo && (caricaDipendenti || caricaCorsi) };
 }

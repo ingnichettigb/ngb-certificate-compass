@@ -10,6 +10,7 @@
  *   scelto un ruolo l'ordine diventa «per persona, prima il corso base, poi gli altri per data»; il corso si azzera al cambio ruolo.
  * - Rev 5 (28/11/2026 10:01): Vista «Da formare / Mancanti» (righe da useRigheDaFormare); in quella vista il menù Corso propone i corsi attesi
  *   e il corso si azzera quando si entra o si esce dalla vista.
+ * - Rev 7 (02/12/2026 10:30): La spunta cessati vale anche per «Da formare / Mancanti».
  * - Rev 6 (02/12/2026 09:25): Spunta «Includi cessati / non in servizio» (spenta di default: solo lavoratori in servizio).
  */
 import { useMemo, useState } from "react";
@@ -63,6 +64,7 @@ export function useScadenze() {
     assegnazioni,
     ruoli: ruoliCatalogo,
     regole,
+    includiCessati,
   });
 
   /** Cambio vista: entrando o uscendo da «Da formare / Mancanti» l'elenco dei corsi cambia, quindi il corso scelto si azzera. */

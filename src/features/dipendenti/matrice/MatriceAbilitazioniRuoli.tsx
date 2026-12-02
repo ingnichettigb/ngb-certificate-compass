@@ -18,9 +18,11 @@
  *   - Rev 12 (2026-11-21): Passa la Tabella 02 (regole) alla riga: il ruolo mostrato nel suggerimento segue le regole.
  *   - Rev 13 (2026-11-22): Passa alla riga motivoInAttesa: casella grigia per le attrezzature di chi non ha completato la formazione Lavoratore.
  *   - Rev 14 (2026-11-28 10:30): Carica il catalogo delle classi di concorso (dicitura codice — denominazione).
+ *   - Rev 15 (2026-12-02 10:30): Spunta «Includi cessati / non in servizio» (spenta di default).
  */
 import { useCatalogoClassi } from "@/features/insegnamento/classi-concorso";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Checkbox } from "@/components/ui/checkbox";
 import { createPortal } from "react-dom";
 import { assegnaGruppoArgomento } from "@/features/tipi-corso/tipi-raggruppamento";
 import { BarraFiltriGruppo, type FiltroStatoLavoratori } from "./BarraFiltriGruppo";
@@ -49,6 +51,7 @@ export function MatriceAbilitazioniRuoli({ open, onClose }: Props) {
   // Filtro macro-gruppo corso (colonne) e selettore a 3 stati (righe lavoratori)
   const [gruppoSelezionato, setGruppoSelezionato] = useState<string | null>(null);
   const [filtroStatoLavoratori, setFiltroStatoLavoratori] = useState<FiltroStatoLavoratori>("tutti");
+  const [includiCessati, setIncludiCessati] = useState(false);
 
   // Riferimento al contenitore per lo scorrimento
   const contenitoreTabellaRef = useRef<HTMLDivElement>(null);
@@ -93,7 +96,7 @@ export function MatriceAbilitazioniRuoli({ open, onClose }: Props) {
   }
 
   const conteggiLavoratori = useMemo(() => {
-    const attivi = dipendenti.filter((d) => d.stato_lavoratore !== "cessato");
+    const attivi = includiCessati ? dipendenti : dipendenti.filter((d) => d.stato_lavoratore !== "cessato");
     if (!gruppoSelezionato) {
       return { tutti: attivi.length, assegnati: 0, senza: 0 };
     }
@@ -108,7 +111,7 @@ export function MatriceAbilitazioniRuoli({ open, onClose }: Props) {
       assegnati,
       senza: attivi.length - assegnati,
     };
-  }, [dipendenti, gruppoSelezionato, corsiCatalogo, ruoli, mappaAssegnazioni]);
+  }, [dipendenti, gruppoSelezionato, corsiCatalogo, ruoli, mappaAssegnazioni, includiCessati]);
 
   function handleOrdina(colKey: string) {
     if (colonnaOrd === colKey) {
@@ -130,6 +133,7 @@ export function MatriceAbilitazioniRuoli({ open, onClose }: Props) {
         direzioneOrd,
         gruppoSelezionato,
         filtroStatoLavoratori,
+        includiCessati,
         corsiCatalogo,
         ruoli,
         mappaAssegnazioni,
@@ -143,6 +147,7 @@ export function MatriceAbilitazioniRuoli({ open, onClose }: Props) {
       direzioneOrd,
       gruppoSelezionato,
       filtroStatoLavoratori,
+      includiCessati,
       corsiCatalogo,
       ruoli,
       mappaAssegnazioni,
@@ -242,6 +247,17 @@ export function MatriceAbilitazioniRuoli({ open, onClose }: Props) {
         totaleCorsi={corsiCatalogo.length}
         conteggiLavoratori={conteggiLavoratori}
       />
+
+      {/* Lavoratori cessati: esclusi di default */}
+      <div className="flex shrink-0 items-center border-b border-border bg-surface/80 px-6 py-1.5">
+        <label
+          data-aiuto="Di default si vedono solo i lavoratori in servizio; spunta per vedere anche i cessati"
+          className="flex cursor-pointer select-none items-center gap-2 rounded-md border border-border bg-muted/40 px-3 py-1 text-xs font-medium text-foreground hover:bg-muted/70"
+        >
+          <Checkbox checked={includiCessati} onCheckedChange={(v) => setIncludiCessati(Boolean(v))} />
+          <span>Includi cessati / non in servizio</span>
+        </label>
+      </div>
 
       {/* Barra Alfabetica Orizzontale */}
       <BarraAlfabeticaOrizzontale

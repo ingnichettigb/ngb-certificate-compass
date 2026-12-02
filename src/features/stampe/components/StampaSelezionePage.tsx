@@ -14,6 +14,7 @@
  *            seleziona solo gli addetti formalmente incaricati (es. 12 DAE) filtrati per stato; fallback su attestati per argomenti
  *            senza ruolo. Risolto errore di compilazione TS2345 su tipo corso opzionale.
  *   rev N — 28/11/2026 10:30 — Carica il catalogo classi: nelle schede PDF la classe compare con la denominazione.
+ *   rev 5 — 02/12/2026 10:30 — Stato lavoratori iniziale «In forza» (cessati inclusi solo su scelta).
  */
 import { useCatalogoClassi } from "@/features/insegnamento/classi-concorso";
 import { useMemo, useRef, useState } from "react";
@@ -123,7 +124,7 @@ export function StampaSelezionePage() {
   const ruoli = useQuery({ queryKey: CHIAVE_RUOLI, queryFn: getRuoliSicurezza });
   const ass = useQuery({ queryKey: CHIAVE_ASSEGNAZIONI_RUOLI, queryFn: getAssegnazioniRuoli });
 
-  const [filtro, setFiltro] = useState<FiltroStato>("tutti");
+  const [filtro, setFiltro] = useState<FiltroStato>("in_forza");
   const [ricerca, setRicerca] = useState("");
   const [filtroArgomento, setFiltroArgomento] = useState<number | null>(null);
   const [modalitaCorsi, setModalitaCorsi] = useState<"tutto" | "solo_argomento">("solo_argomento");

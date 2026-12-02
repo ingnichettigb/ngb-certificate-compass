@@ -19,6 +19,7 @@
  * Funzioni pure, senza accesso al database.
  * Revisioni:
  * - Rev 1 (28/11/2026 10:01): Prima stesura.
+ * - Rev 2 (02/12/2026 10:30): Parametro «includiCessati»: i cessati compaiono solo se richiesti.
  */
 import { formatData, type Attestato, type Dipendente, type RuoloSicurezza, type TipoCorso } from "@/lib/api";
 import type { RegolaRuoloCorso } from "@/lib/api/regole-ruolo-corso";
@@ -36,6 +37,8 @@ export interface ParametriDaFormare {
   motivoEsenzione?: (dipendenteId: string, corso: TipoCorso) => string | null;
   motivoInAttesa?: (dipendenteId: string, corso: TipoCorso) => string | null;
   oggi: Date;
+  /** false (predefinito) = solo lavoratori in servizio. */
+  includiCessati?: boolean;
 }
 
 /** Testo da mostrare al posto della scadenza. Senza data di assunzione: solo «Da svolgere». */
@@ -113,6 +116,7 @@ export function calcolaRigheDaFormare({
   motivoEsenzione,
   motivoInAttesa,
   oggi,
+  includiCessati = false,
 }: ParametriDaFormare): RigaScadenzaDati[] {
   // Cicli in cui il lavoratore ha già almeno un attestato (come costruisciRighe: i respinti non contano).
   const presenti = new Set<string>();
@@ -127,7 +131,7 @@ export function calcolaRigheDaFormare({
   const corsiOrdinati = [...corsi].sort((a, b) => (a.ordine ?? 999) - (b.ordine ?? 999));
 
   for (const dip of dipendenti) {
-    if (dip.stato_lavoratore === "cessato") continue;
+    if (!includiCessati && dip.stato_lavoratore === "cessato") continue;
 
     const mancanti = new Map<string, TipoCorso[]>();
     for (const corso of corsiOrdinati) {

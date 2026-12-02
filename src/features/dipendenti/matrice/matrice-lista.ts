@@ -6,6 +6,7 @@
  *   rev 1 — 07/11/2026 — Estratto da MatriceAbilitazioniRuoli.tsx: filtro per gruppo e per ricerca, ordinamento delle righe.
  *            Funzione pura, senza cambi di comportamento.
  *   rev N — 28/11/2026 10:30 — Classe di concorso mostrata come «codice — denominazione».
+ *   rev 3 — 02/12/2026 10:30 — Parametro includiCessati (spento di default: solo lavoratori in servizio).
  */
 import { etichettaClasse } from "@/features/insegnamento/classi-concorso";
 import type { Dipendente, TipoCorso } from "@/lib/api";
@@ -26,6 +27,7 @@ export interface ParametriLista {
   mappaAssegnazioni: Set<string>;
   haObbligoNelGruppo: (dipendenteId: string, gruppoChiave: string) => boolean;
   haObbligoCorso: (dipendenteId: string, corso: TipoCorso) => boolean;
+  includiCessati?: boolean;
 }
 
 /** Lavoratori attivi filtrati (gruppo, ricerca) e ordinati come richiesto. */
@@ -42,8 +44,9 @@ export function elaboraListaMatrice(p: ParametriLista): Dipendente[] {
     mappaAssegnazioni,
     haObbligoNelGruppo,
     haObbligoCorso,
+    includiCessati = false,
   } = p;
-  let res = dipendenti.filter((d) => d.stato_lavoratore !== "cessato");
+  let res = includiCessati ? dipendenti : dipendenti.filter((d) => d.stato_lavoratore !== "cessato");
 
   if (gruppoSelezionato && filtroStatoLavoratori !== "tutti") {
     res = res.filter((d) => {
