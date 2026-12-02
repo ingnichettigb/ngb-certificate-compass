@@ -1,12 +1,13 @@
 /*
  * File:      filtri.test.ts
  * Percorso:  src/features/scadenze/filtri.test.ts
- * Revisione: 3 — 28/11/2026 09:11
+ * Revisione: 4 — 02/12/2026 09:25
  * Test delle funzioni pure dei filtri della pagina Scadenze.
  * - Rev (2026-11-06 16:00): Adeguato alle righe raggruppate (RigaScadenzaDati) e al motore dei cicli;
  *   aggiunti test su raggruppamento, decadenza e regola Preposti.
  * - Rev (2026-11-06 18:30): Test del filtro «Solo incarichi attualmente assegnati».
  * - Rev 3 (28/11/2026 09:11): Test del filtro «Ruolo», delle viste «Scaduti o in scadenza» e dell'ordinamento «ruolo».
+ * - Rev 4 (02/12/2026 09:25): Lavoratori cessati esclusi di default, visibili con «includiCessati».
  */
 import { describe, expect, it, vi } from "vitest";
 
@@ -356,5 +357,18 @@ describe("filtraScadenze: filtro Ruolo", () => {
     it("la direzione si inverte", () => {
       expect(ids("desc")).toEqual(["r2", "r1", "b1"]);
     });
+  });
+});
+
+describe("lavoratori cessati", () => {
+  const dati = [
+    att("a", "ATTIVO", "ATA", "Corso"),
+    att("c", "CESSATO", "ATA", "Corso", "2021-01-01", 5, { dipendenti: { cognome: "CESSATO", nome: "X", reparto: "ATA", stato_lavoratore: "cessato" } }),
+  ];
+  it("di default si vedono solo i lavoratori in servizio", () => {
+    expect(filtraScadenze({ ...base, attestati: dati }).map((r) => r.attestato.id)).toEqual(["a"]);
+  });
+  it("con «includiCessati» si vedono anche i cessati", () => {
+    expect(filtraScadenze({ ...base, attestati: dati, includiCessati: true }).map((r) => r.attestato.id).sort()).toEqual(["a", "c"]);
   });
 });

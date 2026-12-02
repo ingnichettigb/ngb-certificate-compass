@@ -1,7 +1,7 @@
 /*
  * File:      useScadenze.ts
  * Percorso:  src/features/scadenze/hooks/useScadenze.ts
- * Revisione: 5 — 28/11/2026 10:01
+ * Revisione: 6 — 02/12/2026 09:25
  * Dati, filtri e ordinamento della pagina Scadenze.
  * Revisioni:
  * - Rev 2 (2026-11-06 18:30): Integrazione ruoli/assegnazioni e filtro «Solo incarichi attualmente assegnati».
@@ -10,6 +10,7 @@
  *   scelto un ruolo l'ordine diventa «per persona, prima il corso base, poi gli altri per data»; il corso si azzera al cambio ruolo.
  * - Rev 5 (28/11/2026 10:01): Vista «Da formare / Mancanti» (righe da useRigheDaFormare); in quella vista il menù Corso propone i corsi attesi
  *   e il corso si azzera quando si entra o si esce dalla vista.
+ * - Rev 6 (02/12/2026 09:25): Spunta «Includi cessati / non in servizio» (spenta di default: solo lavoratori in servizio).
  */
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -36,6 +37,7 @@ export function useScadenze() {
   const [sortCol, setSortCol] = useState<ColonnaSort>("scadenza");
   const [sortDir, setSortDir] = useState<DirezioneSort>("asc");
   const [soloIncarichiAssegnati, setSoloIncarichiAssegnati] = useState(true);
+  const [includiCessati, setIncludiCessati] = useState(false);
 
   const { data: attestati = [], isLoading: loadingAttestati } = useQuery({
     queryKey: ["attestati", "Tutti"],
@@ -116,8 +118,9 @@ export function useScadenze() {
         assegnazioni,
         regole,
         righeDaFormare,
+        includiCessati,
       }),
-    [attestati, vista, q, reparto, ruoloSelezionato, corsoSelezionato, sortCol, sortDir, soloIncarichiAssegnati, ruoliCatalogo, assegnazioni, regole, righeDaFormare],
+    [attestati, vista, q, reparto, ruoloSelezionato, corsoSelezionato, sortCol, sortDir, soloIncarichiAssegnati, ruoliCatalogo, assegnazioni, regole, righeDaFormare, includiCessati],
   );
 
   return {
@@ -142,5 +145,7 @@ export function useScadenze() {
     cambiaOrdinamento,
     soloIncarichiAssegnati,
     setSoloIncarichiAssegnati,
+    includiCessati,
+    setIncludiCessati,
   };
 }

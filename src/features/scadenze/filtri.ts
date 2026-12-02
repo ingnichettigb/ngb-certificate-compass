@@ -1,7 +1,7 @@
 /*
  * File:      filtri.ts
  * Percorso:  src/features/scadenze/filtri.ts
- * Revisione: 6 — 28/11/2026 10:01
+ * Revisione: 7 — 02/12/2026 09:25
  * Data creazione: 2026-10-15
  * Revisioni:
  * - Rev 1 (2026-10-15 10:00): Funzioni pure per elenchi, filtri e ordinamento.
@@ -13,6 +13,7 @@
  *   (per persona, prima il corso base poi gli altri per data). Con un ruolo scelto la riga mostra il corso del ruolo.
  * - Rev 6 (28/11/2026 10:01): Vista «Da formare / Mancanti»: parte dalle righe già calcolate (parametro «righeDaFormare») invece che dagli
  *   attestati; reparto, ruolo, corso, ricerca e ordinamento valgono come per le altre viste. Le altre viste non cambiano.
+ * - Rev 7 (02/12/2026 09:25): Lavoratori cessati esclusi di default (parametro «includiCessati»).
  */
 import {
   repartoLeggibile,
@@ -124,6 +125,7 @@ export function filtraScadenze({
   assegnazioni = [],
   regole,
   righeDaFormare = [],
+  includiCessati = false,
 }: {
   attestati: Attestato[];
   vista: Vista;
@@ -142,6 +144,8 @@ export function filtraScadenze({
   regole?: RegolaRuoloCorso[] | undefined;
   /** Righe «Da formare» già calcolate (da-formare.ts): servono solo alla vista «Da formare / Mancanti». */
   righeDaFormare?: RigaScadenzaDati[];
+  /** false (predefinito) = solo lavoratori in servizio; true = anche i cessati. */
+  includiCessati?: boolean;
 }): RigaScadenzaDati[] {
   const ruolo = ruoloSelezionato !== TUTTI ? ruoliCatalogo.find((r) => r.id === ruoloSelezionato) : undefined;
   // Ruolo scelto ma non (più) nel catalogo: nessun risultato, mai l'elenco completo per errore.
@@ -157,6 +161,7 @@ export function filtraScadenze({
   const rangoRuolo = new Map<RigaScadenzaDati, number>();
 
   const filtrate = righe.flatMap((r): RigaScadenzaDati[] => {
+    if (!includiCessati && r.attestato.dipendenti?.stato_lavoratore === "cessato") return [];
     const rep = (r.attestato.dipendenti?.reparto ?? "").trim().toLowerCase();
     if (reparto !== TUTTI && rep !== reparto.toLowerCase()) return [];
 

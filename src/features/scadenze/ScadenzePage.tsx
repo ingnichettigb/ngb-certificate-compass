@@ -1,13 +1,14 @@
 /*
  * File:      ScadenzePage.tsx
  * Percorso:  src/features/scadenze/ScadenzePage.tsx
- * Revisione: 4 — 28/11/2026 10:01
+ * Revisione: 5 — 02/12/2026 09:25
  * Pagina Scadenze attestati: compone filtri e tabella con la logica dell'hook.
  * Revisioni:
  * - Rev 2 (2026-11-06 18:30): Connessione del filtro «Solo incarichi attualmente assegnati».
  * - Rev 3 (28/11/2026 09:11): Filtro «Ruolo»; barra con «Esporta» (Excel/CSV) e «Stampa» dell'elenco filtrato;
  *   l'intestazione riporta reparto, ruolo e corso scelti.
  * - Rev 4 (28/11/2026 10:01): Vista «Da formare / Mancanti»: messaggio di elenco vuoto dedicato; Esporta e Stampa includono le righe.
+ * - Rev 5 (02/12/2026 09:25): Collegata la spunta «Includi cessati / non in servizio».
  */
 import { Loader2, Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -42,6 +43,8 @@ export function ScadenzePage() {
     cambiaOrdinamento,
     soloIncarichiAssegnati,
     setSoloIncarichiAssegnati,
+    includiCessati,
+    setIncludiCessati,
   } = useScadenze();
 
   const dettaglio = [
@@ -73,6 +76,8 @@ export function ScadenzePage() {
           setQ={setQ}
           soloIncarichiAssegnati={soloIncarichiAssegnati}
           setSoloIncarichiAssegnati={setSoloIncarichiAssegnati}
+          includiCessati={includiCessati}
+          setIncludiCessati={setIncludiCessati}
         />
 
         {/* Esporta e stampa l'elenco così com'è filtrato e ordinato */}

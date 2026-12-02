@@ -112,7 +112,7 @@ exports[`Scadenze: percorso d'uso completo > registra tutto quello che la pagina
   ],
   [
     "caricamento",
-    "Scadenze attestati0 risultati · ScadutiScadutiTutti i repartiTutti i ruoliTutti i corsiSolo incarichi attualmente assegnati Esporta Stampa Caricamento…",
+    "Scadenze attestati0 risultati · ScadutiScadutiTutti i repartiTutti i ruoliTutti i corsiSolo incarichi attualmente assegnatiIncludi cessati / non in servizio Esporta Stampa Caricamento…",
   ],
   [
     "vista iniziale (Scaduti, per scadenza crescente)",

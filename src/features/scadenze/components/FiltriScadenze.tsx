@@ -1,7 +1,7 @@
 /*
  * File:      FiltriScadenze.tsx
  * Percorso:  src/features/scadenze/components/FiltriScadenze.tsx
- * Revisione: 4 — 28/11/2026 10:01
+ * Revisione: 5 — 02/12/2026 09:25
  * Menù a tendina per periodo, reparto, ruolo e corso (in quest'ordine), ricerca per testo e spunta incarichi.
  * Revisioni:
  * - Rev 2 (2026-11-06 18:30): Aggiunta spunta «Solo incarichi attualmente assegnati» (attiva di default).
@@ -9,8 +9,9 @@
  *   opzioni «Scaduti o in scadenza»; con un ruolo scelto la spunta incarichi è sempre attiva (e bloccata);
  *   i filtri non si stampano.
  * - Rev 4 (28/11/2026 10:01): Nuova voce «Da formare / Mancanti» nel menù periodo (dopo «Scaduti»).
+ * - Rev 5 (02/12/2026 09:25): Spunta «Includi cessati / non in servizio» (spenta di default).
  */
-import { CalendarClock, Search, ShieldCheck } from "lucide-react";
+import { Archive, CalendarClock, Search, ShieldCheck } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import {
@@ -38,6 +39,8 @@ export function FiltriScadenze({
   setQ,
   soloIncarichiAssegnati,
   setSoloIncarichiAssegnati,
+  includiCessati,
+  setIncludiCessati,
 }: {
   vista: Vista;
   setVista: (v: Vista) => void;
@@ -54,6 +57,8 @@ export function FiltriScadenze({
   setQ: (v: string) => void;
   soloIncarichiAssegnati: boolean;
   setSoloIncarichiAssegnati: (v: boolean) => void;
+  includiCessati: boolean;
+  setIncludiCessati: (v: boolean) => void;
 }) {
   return (
   <div className="flex flex-wrap items-center gap-3 print:hidden">
@@ -165,6 +170,15 @@ export function FiltriScadenze({
       />
       <ShieldCheck className="size-4 text-primary" />
       <span>Solo incarichi attualmente assegnati</span>
+    </label>
+
+    {/* Lavoratori cessati: esclusi di default */}
+    <label
+      data-aiuto="Di default si vedono solo i lavoratori in servizio; spunta per vedere anche i cessati"
+      className="flex cursor-pointer select-none items-center gap-2 rounded-md border border-border bg-muted/40 px-3 py-2 text-sm font-medium text-foreground hover:bg-muted/70">
+      <Checkbox checked={includiCessati} onCheckedChange={(v) => setIncludiCessati(Boolean(v))} />
+      <Archive className="size-4 text-primary" />
+      <span>Includi cessati / non in servizio</span>
     </label>
   </div>
   );
