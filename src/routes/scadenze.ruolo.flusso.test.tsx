@@ -1,13 +1,14 @@
 /*
  * File:      scadenze.ruolo.flusso.test.tsx
  * Percorso:  src/routes/scadenze.ruolo.flusso.test.tsx
- * Revisione: 1 — 28/11/2026 09:11
+ * Revisione: 2 — 04/12/2026 20:35
  * Data creazione: 28/11/2026 09:11
  * Test di flusso del filtro «Ruolo» della pagina Scadenze: ruoli dal catalogo (Tabella 01), corsi dalla Tabella 02,
  * solo incarichi realmente assegnati, menù Corso limitato al ruolo, viste «Scaduti o in scadenza», Esporta e Stampa.
  * La data «di oggi» è bloccata al 20/10/2026.
  * Revisioni:
  * - Rev 1 (28/11/2026 09:11): Prima stesura.
+ * - Rev 2 (04/12/2026 20:35): Periodo a spunte cumulative; spunta incarichi cercata per nome.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -96,6 +97,19 @@ async function scegli(indiceCombo: number, opzione: string) {
   fireEvent.keyDown(screen.getByRole("option", { name: opzione }), { key: "Enter" });
   await attendi();
 }
+
+/** Imposta esattamente le spunte del periodo indicate (etichette), partendo da nessuna. */
+async function periodo(...nomi: string[]) {
+  fireEvent.click(screen.getByRole("button", { name: "Periodo di scadenza" }));
+  await attendi();
+  const tutte = screen.getByRole("checkbox", { name: "Tutti i periodi" });
+  fireEvent.click(tutte); await attendi();
+  if (tutte.getAttribute("aria-checked") === "true") { fireEvent.click(tutte); await attendi(); }
+  for (const n of nomi) { fireEvent.click(screen.getByRole("checkbox", { name: n })); await attendi(); }
+  fireEvent.keyDown(document.activeElement ?? document.body, { key: "Escape" });
+  await attendi();
+}
+
 const opzioni = async (indiceCombo: number) => {
   fireEvent.keyDown(screen.getAllByRole("combobox")[indiceCombo]!, { key: "Enter" });
   await attendi();
@@ -123,54 +137,56 @@ async function apri() {
   );
   await screen.findByText("Scadenze attestati");
   await attendi();
+  await periodo("Scaduti");
 }
 
 describe("Scadenze: filtro Ruolo", () => {
   it("l'ordine dei menù è periodo, reparto, ruolo, corso", async () => {
     await apri();
     const combo = screen.getAllByRole("combobox").map((c) => c.textContent);
-    expect(combo).toEqual(["Scaduti", "Tutti i reparti", "Tutti i ruoli", "Tutti i corsi"]);
+    expect(screen.getByRole("button", { name: "Periodo di scadenza" }).textContent).toBe("Scaduti");
+    expect(combo).toEqual(["Tutti i reparti", "Tutti i ruoli", "Tutti i corsi"]);
   });
 
   it("i ruoli vengono dal catalogo, nell'ordine di tabella", async () => {
     await apri();
-    expect(await opzioni(2)).toEqual(["Tutti i ruoli", "Addetto antincendio", "Addetto primo soccorso"]);
+    expect(await opzioni(1)).toEqual(["Tutti i ruoli", "Addetto antincendio", "Addetto primo soccorso"]);
   });
 
   it("scelto un ruolo: solo persone con l'incarico realmente assegnato e corsi scaduti di quel ruolo", async () => {
     await apri();
-    await scegli(2, "Addetto antincendio");
+    await scegli(1, "Addetto antincendio");
     expect(cognomi()).toEqual(["ROSSI"]); // VERDI non è scaduto; NERI scaduto ma senza l'incarico assegnato
     expect(intestazione()).toContain("Ruolo: Addetto antincendio");
   });
 
-  it("«Scaduti o in scadenza» mostra anche chi sta per scadere, per persona in ordine alfabetico", async () => {
+  it("Scaduti + 90 gg mostra anche chi sta per scadere, per persona in ordine alfabetico", async () => {
     await apri();
-    await scegli(2, "Addetto antincendio");
-    await scegli(0, "Scaduti o in scadenza (90 gg)");
+    await scegli(1, "Addetto antincendio");
+    await periodo("Scaduti", "Scadenza 90 gg");
     expect(cognomi()).toEqual(["ROSSI", "VERDI"]);
   });
 
   it("il menù Corso propone solo i corsi del ruolo e si azzera cambiando ruolo", async () => {
     await apri();
-    await scegli(2, "Addetto antincendio");
-    expect(await opzioni(3)).toEqual(["Tutti i corsi", "Antincendio rischio basso"]);
-    await scegli(3, "Antincendio rischio basso");
-    expect(screen.getAllByRole("combobox")[3]!.textContent).toBe("Antincendio rischio basso");
-    await scegli(2, "Addetto primo soccorso");
-    expect(screen.getAllByRole("combobox")[3]!.textContent).toBe("Tutti i corsi");
-    expect(await opzioni(3)).toEqual(["Tutti i corsi", "Primo soccorso"]);
+    await scegli(1, "Addetto antincendio");
+    expect(await opzioni(2)).toEqual(["Tutti i corsi", "Antincendio rischio basso"]);
+    await scegli(2, "Antincendio rischio basso");
+    expect(screen.getAllByRole("combobox")[2]!.textContent).toBe("Antincendio rischio basso");
+    await scegli(1, "Addetto primo soccorso");
+    expect(screen.getAllByRole("combobox")[2]!.textContent).toBe("Tutti i corsi");
+    expect(await opzioni(2)).toEqual(["Tutti i corsi", "Primo soccorso"]);
     expect(cognomi()).toEqual(["BIANCHI"]); // GIALLI è scaduto ma l'incarico non gli è assegnato
   });
 
   it("con un ruolo la spunta «Solo incarichi attualmente assegnati» è attiva e bloccata", async () => {
     await apri();
-    const spunta = () => screen.getByRole("checkbox");
+    const spunta = () => screen.getByRole("checkbox", { name: /Solo incarichi/ });
     expect(spunta().hasAttribute("disabled")).toBe(false);
-    await scegli(2, "Addetto antincendio");
+    await scegli(1, "Addetto antincendio");
     expect(spunta().getAttribute("aria-checked")).toBe("true");
     expect(spunta().hasAttribute("disabled")).toBe(true);
-    await scegli(2, "Tutti i ruoli");
+    await scegli(1, "Tutti i ruoli");
     expect(spunta().hasAttribute("disabled")).toBe(false);
   });
 

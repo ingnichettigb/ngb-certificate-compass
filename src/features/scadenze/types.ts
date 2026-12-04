@@ -1,7 +1,7 @@
 /*
  * File:      types.ts
  * Percorso:  src/features/scadenze/types.ts
- * Revisione: 7 — 28/11/2026 10:01
+ * Revisione: 8 — 04/12/2026 20:35
  * Data creazione: 2026-10-15
  * Revisioni:
  * - Rev 1 (2026-10-15 10:00): Struttura base tipi per la pagina Scadenze.
@@ -12,6 +12,8 @@
  * - Rev 5 (2026-11-10): PosizioneCiclo.esenteRspp (aggiornamento Preposto non dovuto per RSPP valido).
  * - Rev 6 (28/11/2026 09:11): Viste «Scaduti o in scadenza» (90 gg, 6 mesi, 1 anno); colonna di ordinamento «ruolo»
  *   (ordine predefinito quando è scelto un ruolo: per persona, prima il corso base, poi gli altri in ordine di data).
+ * - Rev 8 (04/12/2026 20:35): Selezione periodo a spunte cumulative (PeriodoScadenza): Da formare, Scaduti, 60 gg, 90 gg, 1 anno;
+ *   le soglie sono progressive (1 anno comprende 90 e 60 gg, 90 gg comprende 60 gg).
  * - Rev 7 (28/11/2026 10:01): Vista «Da formare / Mancanti», stato «da_formare» e dati facoltativi «daFormare» della riga: lavoratori con un corso
  *   dovuto (secondo la matrice abilitazioni e ruoli) e nessun attestato nel ciclo, quindi senza riga nata dagli attestati.
  */
@@ -32,6 +34,35 @@ export type Vista =
   | "Scaduti o in scadenza (1 anno)"
   | "Ore parziali"
   | "Tutti con scadenza";
+
+/** Spunte cumulative del periodo: una riga compare se soddisfa almeno una spunta attiva. */
+export type PeriodoScadenza = "da_formare" | "scaduti" | "60" | "90" | "365";
+
+export const PERIODI_SCADENZA: { valore: PeriodoScadenza; etichetta: string; aiuto: string }[] = [
+  { valore: "da_formare", etichetta: "Da formare", aiuto: "Hanno l'incarico o l'obbligo ma nessun attestato: da formare ex novo (es. nuovi arrivati)" },
+  { valore: "scaduti", etichetta: "Scaduti", aiuto: "Attestati già scaduti o decaduti" },
+  { valore: "60", etichetta: "Scadenza 60 gg", aiuto: "Attestati validi che scadono entro 60 giorni" },
+  { valore: "90", etichetta: "Scadenza 90 gg", aiuto: "Attestati validi che scadono entro 90 giorni (comprende i 60 gg)" },
+  { valore: "365", etichetta: "Scadenza 1 anno", aiuto: "Attestati validi che scadono entro 1 anno (comprende 90 e 60 gg)" },
+];
+
+/** Soglie progressive in giorni, dalla più corta alla più lunga. */
+export const SOGLIE_GIORNI: { valore: "60" | "90" | "365"; giorni: number }[] = [
+  { valore: "60", giorni: 60 },
+  { valore: "90", giorni: 90 },
+  { valore: "365", giorni: 365 },
+];
+
+/** Testo riassuntivo della selezione (intestazione, nome file esportato). */
+export function etichettaSelezione(sel: PeriodoScadenza[]): string {
+  if (sel.length === 0) return "Nessun periodo scelto";
+  if (sel.length === PERIODI_SCADENZA.length) return "Tutti i periodi";
+  // Le soglie sono progressive: basta nominare la più ampia (1 anno comprende 90 e 60 gg).
+  const massima = [...SOGLIE_GIORNI].reverse().find((x) => sel.includes(x.valore))?.valore;
+  return PERIODI_SCADENZA.filter((p) => sel.includes(p.valore) && (!SOGLIE_GIORNI.some((x) => x.valore === p.valore) || p.valore === massima))
+    .map((p) => p.etichetta)
+    .join(" + ");
+}
 
 export type StatoConformita =
   "valido" | "in_scadenza" | "scaduto_sanabile" | "decaduto" | "incompleto_ore" | "senza_scadenza" | "da_formare";

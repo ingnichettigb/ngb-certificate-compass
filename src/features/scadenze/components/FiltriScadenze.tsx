@@ -1,7 +1,7 @@
 /*
  * File:      FiltriScadenze.tsx
  * Percorso:  src/features/scadenze/components/FiltriScadenze.tsx
- * Revisione: 5 — 02/12/2026 09:25
+ * Revisione: 6 — 04/12/2026 20:35
  * Menù a tendina per periodo, reparto, ruolo e corso (in quest'ordine), ricerca per testo e spunta incarichi.
  * Revisioni:
  * - Rev 2 (2026-11-06 18:30): Aggiunta spunta «Solo incarichi attualmente assegnati» (attiva di default).
@@ -10,8 +10,10 @@
  *   i filtri non si stampano.
  * - Rev 4 (28/11/2026 10:01): Nuova voce «Da formare / Mancanti» nel menù periodo (dopo «Scaduti»).
  * - Rev 5 (02/12/2026 09:25): Spunta «Includi cessati / non in servizio» (spenta di default).
+ * - Rev 6 (04/12/2026 20:35): Il menù periodo diventa SelettorePeriodo (spunte cumulative con spunta «Tutti»).
  */
-import { Archive, CalendarClock, Search, ShieldCheck } from "lucide-react";
+import { Archive, Search, ShieldCheck } from "lucide-react";
+import { SelettorePeriodo } from "./SelettorePeriodo";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import {
@@ -21,11 +23,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { TUTTI, VISTA_DA_FORMARE, type Vista } from "../types";
+import { TUTTI, type PeriodoScadenza } from "../types";
 
 export function FiltriScadenze({
-  vista,
-  setVista,
+  selezione,
+  setSelezione,
   ruoloSelezionato,
   cambiaRuolo,
   ruoli,
@@ -42,8 +44,8 @@ export function FiltriScadenze({
   includiCessati,
   setIncludiCessati,
 }: {
-  vista: Vista;
-  setVista: (v: Vista) => void;
+  selezione: PeriodoScadenza[];
+  setSelezione: (v: PeriodoScadenza[]) => void;
   ruoloSelezionato: string;
   cambiaRuolo: (id: string) => void;
   ruoli: { id: string; nome: string }[];
@@ -62,43 +64,8 @@ export function FiltriScadenze({
 }) {
   return (
   <div className="flex flex-wrap items-center gap-3 print:hidden">
-    {/* Menù a tendina periodo temporale */}
-    <div className="flex items-center gap-1.5">
-      <CalendarClock className="size-4 text-muted-foreground" />
-      <Select
-        value={vista}
-        onValueChange={(v) => setVista(v as Vista)}
-      >
-        <SelectTrigger className="w-[210px]">
-          <SelectValue placeholder="Periodo di scadenza" />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="Scaduti">Scaduti</SelectItem>
-          <SelectItem value={VISTA_DA_FORMARE}>{VISTA_DA_FORMARE}</SelectItem>
-          <SelectItem value="In scadenza (90 gg)">
-            In scadenza (90 gg)
-          </SelectItem>
-          <SelectItem value="In scadenza (6 mesi)">
-            In scadenza (6 mesi)
-          </SelectItem>
-          <SelectItem value="In scadenza (1 anno)">
-            In scadenza (1 anno)
-          </SelectItem>
-          <SelectItem value="Scaduti o in scadenza (90 gg)">
-            Scaduti o in scadenza (90 gg)
-          </SelectItem>
-          <SelectItem value="Scaduti o in scadenza (6 mesi)">
-            Scaduti o in scadenza (6 mesi)
-          </SelectItem>
-          <SelectItem value="Scaduti o in scadenza (1 anno)">
-            Scaduti o in scadenza (1 anno)
-          </SelectItem>
-          <SelectItem value="Tutti con scadenza">
-            Tutti con scadenza
-          </SelectItem>
-        </SelectContent>
-      </Select>
-    </div>
+    {/* Periodo: spunte cumulative */}
+    <SelettorePeriodo selezione={selezione} onChange={setSelezione} />
 
     {/* Menù a tendina reparti */}
     <Select value={reparto} onValueChange={setReparto}>

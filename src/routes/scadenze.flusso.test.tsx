@@ -1,7 +1,7 @@
 /*
  * File:      scadenze.flusso.test.tsx
  * Percorso:  src/routes/scadenze.flusso.test.tsx
- * Revisione: 3 — 28/11/2026 09:11
+ * Revisione: 4 — 04/12/2026 20:35
  * Test di flusso della pagina Scadenze attestati.
  * Registra, per ogni scelta dell'utente (periodo, corso, reparto, ricerca, ordinamento),
  * l'elenco di righe mostrato e lo confronta con lo snapshot.
@@ -9,6 +9,7 @@
  * - Rev (2026-11-06 16:00): Dati adeguati al motore dei cicli (durata e ore nel tipo di corso: la scadenza è calcolata,
  *   non più letta da data_scadenza_calcolata); aggiunto l'ordinamento per «Stato». Snapshot rigenerato.
  * - Rev 3 (28/11/2026 09:11): Nuovo ordine dei menù (periodo, reparto, ruolo, corso) e nuove opzioni «Scaduti o in scadenza».
+ * - Rev 4 (04/12/2026 20:35): Periodo a spunte cumulative (pulsante «Periodo di scadenza»); i menù a tendina sono reparto, ruolo, corso.
  *   Snapshot rigenerato; tempo massimo del test portato a 30 s. Il filtro Ruolo ha un test suo: scadenze.ruolo.flusso.test.tsx.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -76,6 +77,19 @@ async function scegli(indiceCombo: number, opzione: string) {
   fireEvent.keyDown(screen.getByRole("option", { name: opzione }), { key: "Enter" });
   await attendi();
 }
+
+/** Imposta esattamente le spunte del periodo indicate (etichette), partendo da nessuna. */
+async function periodo(...nomi: string[]) {
+  fireEvent.click(screen.getByRole("button", { name: "Periodo di scadenza" }));
+  await attendi();
+  const tutte = screen.getByRole("checkbox", { name: "Tutti i periodi" });
+  fireEvent.click(tutte); await attendi();
+  if (tutte.getAttribute("aria-checked") === "true") { fireEvent.click(tutte); await attendi(); }
+  for (const n of nomi) { fireEvent.click(screen.getByRole("checkbox", { name: n })); await attendi(); }
+  fireEvent.keyDown(document.activeElement ?? document.body, { key: "Escape" });
+  await attendi();
+}
+
 const opzioni = async (indiceCombo: number) => {
   fireEvent.keyDown(screen.getAllByRole("combobox")[indiceCombo]!, { key: "Enter" });
   await attendi();
@@ -106,26 +120,25 @@ describe("Scadenze: percorso d'uso completo", () => {
     registro.push(["caricamento", document.body.textContent?.replace(/\s+/g, " ")]);
     await screen.findByText("Scadenze attestati");
     await attendi();
-    foto("vista iniziale (Scaduti, per scadenza crescente)");
+    foto("vista iniziale (Da formare + Scaduti + 60 gg, per scadenza crescente)");
 
-    registro.push(["opzioni periodo", await opzioni(0)]);
-    registro.push(["opzioni reparto", await opzioni(1)]);
-    registro.push(["opzioni ruolo", await opzioni(2)]);
-    registro.push(["opzioni corso", await opzioni(3)]);
+    registro.push(["opzioni reparto", await opzioni(0)]);
+    registro.push(["opzioni ruolo", await opzioni(1)]);
+    registro.push(["opzioni corso", await opzioni(2)]);
 
-    for (const v of ["In scadenza (90 gg)", "In scadenza (6 mesi)", "In scadenza (1 anno)", "Scaduti o in scadenza (90 gg)", "Scaduti o in scadenza (6 mesi)", "Scaduti o in scadenza (1 anno)", "Tutti con scadenza", "Scaduti"]) {
-      await scegli(0, v);
-      foto("periodo " + v);
+    for (const v of [["Scaduti"], ["Scadenza 60 gg"], ["Scadenza 90 gg"], ["Scadenza 1 anno"], ["Scaduti", "Scadenza 90 gg"], ["Scaduti", "Scadenza 1 anno"]]) {
+      await periodo(...v);
+      foto("periodo " + v.join(" + "));
     }
 
-    await scegli(0, "Tutti con scadenza");
-    await scegli(3, "Primo soccorso");
+    await periodo("Scaduti", "Scadenza 1 anno");
+    await scegli(2, "Primo soccorso");
     foto("corso Primo soccorso (indipendente da maiuscole)");
-    await scegli(1, "Docente");
+    await scegli(0, "Docente");
     foto("corso Primo soccorso + reparto Docente");
-    await scegli(3, "Tutti i corsi");
+    await scegli(2, "Tutti i corsi");
     foto("solo reparto Docente (indipendente da maiuscole)");
-    await scegli(1, "Tutti i reparti");
+    await scegli(0, "Tutti i reparti");
 
     const cerca = screen.getByPlaceholderText("Cerca dipendente, CF o corso");
     for (const t of ["ross", "  VRDLNE ", "antincendio", "preposto", "zzz", "mario rossi", ""]) {
@@ -139,10 +152,10 @@ describe("Scadenze: percorso d'uso completo", () => {
       foto("ordinato per " + col);
     }
 
-    await scegli(0, "In scadenza (1 anno)");
-    await scegli(3, "Preposto");
+    await periodo("Scadenza 1 anno");
+    await scegli(2, "Preposto");
     foto("combinazione 1 anno + Preposto");
-    await scegli(1, "ATA");
+    await scegli(0, "ATA");
     foto("combinazione 1 anno + Preposto + ATA");
 
     expect(registro).toMatchSnapshot();

@@ -1,7 +1,7 @@
 /*
  * File:      useScadenze.ts
  * Percorso:  src/features/scadenze/hooks/useScadenze.ts
- * Revisione: 6 — 02/12/2026 09:25
+ * Revisione: 8 — 04/12/2026 20:35
  * Dati, filtri e ordinamento della pagina Scadenze.
  * Revisioni:
  * - Rev 2 (2026-11-06 18:30): Integrazione ruoli/assegnazioni e filtro «Solo incarichi attualmente assegnati».
@@ -11,6 +11,8 @@
  * - Rev 5 (28/11/2026 10:01): Vista «Da formare / Mancanti» (righe da useRigheDaFormare); in quella vista il menù Corso propone i corsi attesi
  *   e il corso si azzera quando si entra o si esce dalla vista.
  * - Rev 7 (02/12/2026 10:30): La spunta cessati vale anche per «Da formare / Mancanti».
+ * - Rev 8 (04/12/2026 20:35): Il menù periodo diventa a spunte cumulative («selezione»): Da formare, Scaduti, 60 gg, 90 gg, 1 anno.
+ *   Con «Da formare» insieme ad altre spunte le righe si uniscono; il menù Corso propone i corsi di entrambe le parti.
  * - Rev 6 (02/12/2026 09:25): Spunta «Includi cessati / non in servizio» (spenta di default: solo lavoratori in servizio).
  */
 import { useMemo, useState } from "react";
@@ -22,7 +24,7 @@ import {
   getAttestati,
   getRuoliSicurezza,
 } from "@/lib/api";
-import { TUTTI, VISTA_DA_FORMARE, type Vista, type ColonnaSort, type DirezioneSort } from "../types";
+import { TUTTI, etichettaSelezione, type ColonnaSort, type DirezioneSort, type PeriodoScadenza } from "../types";
 import { elencoReparti, elencoCorsi, filtraScadenze } from "../filtri";
 import { elencoCorsiDelRuolo, ruoliPerFiltro } from "../ruolo-corsi";
 import { nomiCorsiDaFormare } from "../da-formare";
@@ -30,7 +32,7 @@ import { useRegoleRuoloCorso } from "@/features/dipendenti/matrice/useRegoleRuol
 import { useRigheDaFormare } from "./useRigheDaFormare";
 
 export function useScadenze() {
-  const [vista, setVistaGrezza] = useState<Vista>("Scaduti");
+  const [selezione, setSelezioneGrezza] = useState<PeriodoScadenza[]>(["da_formare", "scaduti", "60"]);
   const [q, setQ] = useState("");
   const [reparto, setReparto] = useState(TUTTI);
   const [ruoloSelezionato, setRuoloSelezionato] = useState(TUTTI);
@@ -57,7 +59,9 @@ export function useScadenze() {
 
   const regole = useRegoleRuoloCorso();
 
-  const daFormare = vista === VISTA_DA_FORMARE;
+  const daFormare = selezione.includes("da_formare");
+  const conAttestati = selezione.some((v) => v !== "da_formare");
+  const vista = etichettaSelezione(selezione);
   const { righe: righeDaFormare, isLoading: loadingDaFormare } = useRigheDaFormare({
     attivo: daFormare,
     attestati,
@@ -67,10 +71,10 @@ export function useScadenze() {
     includiCessati,
   });
 
-  /** Cambio vista: entrando o uscendo da «Da formare / Mancanti» l'elenco dei corsi cambia, quindi il corso scelto si azzera. */
-  function setVista(v: Vista) {
-    if ((v === VISTA_DA_FORMARE) !== daFormare) setCorsoSelezionato(TUTTI);
-    setVistaGrezza(v);
+  /** Cambio spunte: se cambia la presenza di «Da formare» l'elenco dei corsi cambia, quindi il corso scelto si azzera. */
+  function setSelezione(v: PeriodoScadenza[]) {
+    if (v.includes("da_formare") !== daFormare) setCorsoSelezionato(TUTTI);
+    setSelezioneGrezza(v);
   }
 
   const reparti = useMemo(() => elencoReparti(attestati), [attestati]);
@@ -82,9 +86,13 @@ export function useScadenze() {
   // Con un ruolo scelto il menù Corso propone solo i corsi di quel ruolo (prima il base, poi gli aggiornamenti).
   const corsi = useMemo(() => {
     // «Da formare»: i corsi proposti sono quelli attesi, anche se nessuno li ha mai svolti (non sono negli attestati).
-    if (daFormare) return nomiCorsiDaFormare(righeDaFormare, ruolo, ruoliCatalogo, regole);
-    return ruolo ? elencoCorsiDelRuolo(attestati, ruolo, ruoliCatalogo, regole) : elencoCorsi(attestati);
-  }, [daFormare, righeDaFormare, attestati, ruolo, ruoliCatalogo, regole]);
+    const daAttestati = ruolo ? elencoCorsiDelRuolo(attestati, ruolo, ruoliCatalogo, regole) : elencoCorsi(attestati);
+    const attesi = daFormare ? nomiCorsiDaFormare(righeDaFormare, ruolo, ruoliCatalogo, regole) : [];
+    if (!conAttestati) return attesi;
+    if (!daFormare) return daAttestati;
+    const visti = new Set(daAttestati.map((c) => c.toLowerCase()));
+    return [...daAttestati, ...attesi.filter((c) => !visti.has(c.toLowerCase()))];
+  }, [daFormare, conAttestati, righeDaFormare, attestati, ruolo, ruoliCatalogo, regole]);
 
   /** Cambio ruolo: il corso si azzera; l'ordine diventa «per ruolo» (per persona, base e poi per data), tornando a «Scadenza» senza ruolo. */
   function cambiaRuolo(id: string) {
@@ -107,7 +115,8 @@ export function useScadenze() {
     () =>
       filtraScadenze({
         attestati,
-        vista,
+        vista: "Scaduti",
+        selezione,
         q,
         reparto,
         ruoloSelezionato,
@@ -122,12 +131,13 @@ export function useScadenze() {
         righeDaFormare,
         includiCessati,
       }),
-    [attestati, vista, q, reparto, ruoloSelezionato, corsoSelezionato, sortCol, sortDir, soloIncarichiAssegnati, ruoliCatalogo, assegnazioni, regole, righeDaFormare, includiCessati],
+    [attestati, selezione, q, reparto, ruoloSelezionato, corsoSelezionato, sortCol, sortDir, soloIncarichiAssegnati, ruoliCatalogo, assegnazioni, regole, righeDaFormare, includiCessati],
   );
 
   return {
     vista,
-    setVista,
+    selezione,
+    setSelezione,
     q,
     setQ,
     reparto,

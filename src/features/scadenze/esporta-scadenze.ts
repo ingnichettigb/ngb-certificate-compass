@@ -1,13 +1,14 @@
 /*
  * File:      esporta-scadenze.ts
  * Percorso:  src/features/scadenze/esporta-scadenze.ts
- * Revisione: 2 — 28/11/2026 10:01
+ * Revisione: 3 — 04/12/2026 20:35
  * Data creazione: 28/11/2026 09:11
  * Esportazione (Excel o CSV) dell'elenco mostrato nella pagina Scadenze, con le stesse righe e lo stesso ordine dello schermo.
  * Usa l'esportatore comune delle tabelle (nome file 030ArchAttestati_AAMMGGhhmm_<nome>.<estensione>).
  * Revisioni:
  * - Rev 1 (28/11/2026 09:11): Prima stesura.
  * - Rev 2 (28/11/2026 10:01): Righe «Da formare»: stato «Da formare», «Da svolgere entro…» al posto della scadenza, nota «Nessun attestato registrato».
+ * - Rev 3 (04/12/2026 20:35): «vista» accetta il testo delle spunte scelte.
  */
 import { formatData } from "@/lib/api";
 import {
@@ -17,7 +18,7 @@ import {
   type TabellaDaEsportare,
 } from "@/components/tabella-comune/esporta-tabella";
 import { testoDaSvolgere } from "./da-formare";
-import type { RigaScadenzaDati, StatoConformita, Vista } from "./types";
+import type { RigaScadenzaDati, StatoConformita } from "./types";
 
 const ETICHETTA_STATO: Record<StatoConformita, string> = {
   valido: "In regola",
@@ -30,7 +31,7 @@ const ETICHETTA_STATO: Record<StatoConformita, string> = {
 };
 
 export interface OpzioniEsportaScadenze {
-  vista: Vista;
+  vista: string;
   /** Nome del ruolo scelto, se c'è: aggiunge la colonna «Ruolo» e il nome al file. */
   ruoloNome?: string | null | undefined;
 }

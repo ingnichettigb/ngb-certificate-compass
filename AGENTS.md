@@ -14,3 +14,4 @@
 - Files live in private storage bucket "attestati" read via signed URLs — why: public buckets are blocked in this workspace.
 - Store the normalized PNG logo on the Ditta record and use shared identity helpers and its query key for screens and PDFs — why: saved changes and removal propagate without expiring URLs or public storage.
 - Tooltip informativi: un solo fumetto globale (`src/components/ui/aiuto-automatico.tsx`, testi in `aiuto-testi.ts`) letto da data-aiuto/title/aria-label/placeholder; per testi specifici aggiungere `data-aiuto` sull elemento — why: comportamento omogeneo e sempre dentro lo schermo.
+- Scadenze period filter = cumulative checkboxes (`PeriodoScadenza`, `selezione-periodo.ts`, `SelettorePeriodo.tsx`), progressive thresholds (1 anno ⊃ 90 ⊃ 60 gg); reuse it on every screen that filters by expiry — why: one consistent, combinable filter across the app.
