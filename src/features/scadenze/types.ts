@@ -4,6 +4,7 @@
  * Revisione: 8 — 04/12/2026 20:35
  * Data creazione: 2026-10-15
  * Revisioni:
+ * - Rev 9 (05/12/2026 08:25): Termine da formare distinto da assunzione e prima nomina.
  * - Rev 1 (2026-10-15 10:00): Struttura base tipi per la pagina Scadenze.
  * - Rev 2 (2026-11-06 12:00): Stati di conformità ciclo, decadenza, monte ore frazionato e riga raggruppata.
  * - Rev 3 (2026-11-06 14:00): Cicli ed eventi già calcolati dal motore per la linea temporale.
@@ -153,8 +154,10 @@ export interface PosizioneCiclo {
 
 /** Dati delle righe «Da formare»: lavoratore con un corso dovuto e nessun attestato nel ciclo. */
 export interface DatiDaFormare {
-  /** Data di assunzione (YYYY-MM-DD) se in anagrafica: è il termine indicato come «Da svolgere entro…». null = nessuna data. */
+  /** Data di assunzione, conservata come dato anagrafico, non come termine. */
   dataAssunzione: string | null;
+  dataNomina?: string | null;
+  termine?: string | null;
 }
 
 /** Una riga della tabella: un lavoratore + un corso (o macro-categoria), non un singolo attestato. */

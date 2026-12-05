@@ -4,6 +4,7 @@
  * Revisione: 8 — 28/11/2026 10:01
  * Data creazione: 2026-10-15
  * Revisioni:
+ * - Rev 9 (05/12/2026 08:25): Mostra il termine calcolato dalla prima nomina.
  * - Rev 1 (2026-10-15 10:00): Riga base tabella scadenze.
  * - Rev 2 (2026-11-04 08:40): Colonna N° progressiva e layout fisso.
  * - Rev 3 (2026-11-06 12:00): Riga per lavoratore + corso con ciclo già calcolato; badge di conformità e ore parziali.
@@ -23,8 +24,7 @@ import { LineaCicloFormativo } from "./LineaCicloFormativo";
 export function RigaScadenza({ riga, numero }: { riga: RigaScadenzaDati; numero?: number }) {
   const [aperto, setAperto] = useState(false);
   const { attestato: a, ciclo, daFormare } = riga;
-  // Riga «Da formare»: il termine (data di assunzione) è rosso solo se è già passato.
-  const termineSuperato = !!daFormare?.dataAssunzione && daFormare.dataAssunzione < ciclo.dataValutazione;
+  const termineSuperato = !!daFormare?.termine && daFormare.termine < ciclo.dataValutazione;
   const scaduta = ciclo.stato === "scaduto_sanabile" || ciclo.stato === "decaduto" || termineSuperato;
   const haLinea = ciclo.cicli.length > 0;
 
@@ -78,7 +78,7 @@ export function RigaScadenza({ riga, numero }: { riga: RigaScadenzaDati; numero?
         <td className="px-3 py-2">{daFormare ? "—" : formatData(a.data_corso)}</td>
         <td className={`px-3 py-2 font-mono ${scaduta ? "text-destructive" : ""}`}>
           {daFormare
-            ? testoDaSvolgere(daFormare.dataAssunzione)
+            ? testoDaSvolgere(daFormare.termine)
             : ciclo.scadenzaEffettiva
               ? formatData(ciclo.scadenzaEffettiva)
               : "Non scade"}

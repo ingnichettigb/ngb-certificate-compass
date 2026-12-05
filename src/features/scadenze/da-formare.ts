@@ -15,13 +15,15 @@
  *   3. Esenti (RSPP valido) e corsi «in attesa» della formazione Lavoratore non generano la riga (nella matrice non sono «!»).
  *   4. Una riga per lavoratore e ciclo: se sono dovuti sia il base sia l'aggiornamento (o più corsi dello stesso ciclo) si mostra il
  *      corso di partenza (base, poi specifico, poi aggiornamento); gli altri restano nel gruppo per i filtri Ruolo e Corso.
- *   5. Termine: «Da svolgere entro <data di assunzione>» se la data c'è in anagrafica, altrimenti solo «Da svolgere».
+ *   5. Termine: prima nomina + 60 giorni per incarichi; assunzione + 60 giorni solo per formazione Lavoratore.
  * Funzioni pure, senza accesso al database.
  * Revisioni:
+ * - Rev 3 (05/12/2026 08:25): Termine da nomina, mai assunzione per incarichi; base prima delle integrazioni.
  * - Rev 1 (28/11/2026 10:01): Prima stesura.
  * - Rev 2 (02/12/2026 10:30): Parametro «includiCessati»: i cessati compaiono solo se richiesti.
  */
-import { formatData, type Attestato, type Dipendente, type RuoloSicurezza, type TipoCorso } from "@/lib/api";
+import { formatData, type AssegnazioneRuolo, type Attestato, type Dipendente, type RuoloSicurezza, type TipoCorso } from "@/lib/api";
+import { dataIsoValida, termineFormazione } from "@/features/nomine/date-nomina";
 import type { RegolaRuoloCorso } from "@/lib/api/regole-ruolo-corso";
 import { chiaveGruppo } from "./raggruppa";
 import { oggiIso } from "./esenzioni-rspp";
@@ -37,11 +39,14 @@ export interface ParametriDaFormare {
   motivoEsenzione?: (dipendenteId: string, corso: TipoCorso) => string | null;
   motivoInAttesa?: (dipendenteId: string, corso: TipoCorso) => string | null;
   oggi: Date;
+  assegnazioni?: AssegnazioneRuolo[];
+  ruoli?: RuoloSicurezza[];
+  regole?: RegolaRuoloCorso[] | undefined;
   /** false (predefinito) = solo lavoratori in servizio. */
   includiCessati?: boolean;
 }
 
-/** Testo da mostrare al posto della scadenza. Senza data di assunzione: solo «Da svolgere». */
+/** Testo da mostrare al posto della scadenza; riceve il termine già calcolato. */
 export function testoDaSvolgere(dataAssunzione: string | null | undefined): string {
   return dataAssunzione ? `Da svolgere entro ${formatData(dataAssunzione)}` : "Da svolgere";
 }
@@ -55,6 +60,8 @@ function eAggiornamento(c: TipoCorso): boolean {
 /** Ordine di partenza: 0 base, 1 specifico, 2 altro, 3 aggiornamento. */
 function rangoPartenza(c: TipoCorso): number {
   if (eAggiornamento(c)) return 3;
+  if (/(?:^|-)BAS(?:E)?(?:-|$)/i.test(c.codice ?? "")) return 0;
+  if (/(?:^|-)INT(?:-|$)/i.test(c.codice ?? "")) return 2;
   const livello = (c.livello_specifico ?? "").trim().toLowerCase();
   if (livello === "base") return 0;
   if (livello === "specifico") return 1;
@@ -82,11 +89,10 @@ function attestatoFittizio(dip: Dipendente, corso: TipoCorso): Attestato {
   };
 }
 
-function cicloDaFormare(dataAssunzione: string | null, oggi: string): PosizioneCiclo {
+function cicloDaFormare(termine: string | null, oggi: string): PosizioneCiclo {
   return {
     dataAncora: null,
-    // Il termine indicato (data di assunzione) serve anche all'ordinamento per scadenza.
-    scadenzaEffettiva: dataAssunzione,
+    scadenzaEffettiva: termine,
     oreRichieste: 0,
     oreAccumulate: 0,
     stato: "da_formare",
@@ -116,6 +122,9 @@ export function calcolaRigheDaFormare({
   motivoEsenzione,
   motivoInAttesa,
   oggi,
+  assegnazioni = [],
+  ruoli = [],
+  regole,
   includiCessati = false,
 }: ParametriDaFormare): RigaScadenzaDati[] {
   // Cicli in cui il lavoratore ha già almeno un attestato (come costruisciRighe: i respinti non contano).
@@ -152,12 +161,20 @@ export function calcolaRigheDaFormare({
         (a, b) => rangoPartenza(b) - rangoPartenza(a) || (b.ordine ?? 999) - (a.ordine ?? 999),
       );
       const fittizi = ordinati.map((c) => attestatoFittizio(dip, c));
+      const principale = fittizi[fittizi.length - 1];
+      if (!principale?.tipi_corso) continue;
+      const ruolo = ruoli.find((r) => legameCorsoRuolo(principale.tipi_corso, r, ruoli, regole));
+      const formazioneLavoratore = ruolo?.obbligatorio_tutti || /^SIC-(GEN|SPE|SPI|AGG)-/i.test(principale.tipi_corso.codice ?? "");
+      const dateNomina = assegnazioni.filter((a) => a.dipendente_id === dip.id && a.ruolo_id === ruolo?.id)
+        .map((a) => dataIsoValida(a.data_nomina)).filter((d): d is string => d !== null).sort();
+      const nomina = dateNomina[0] ?? null;
+      const termine = termineFormazione(formazioneLavoratore ? assunzione : nomina);
       righe.push({
         chiave: `da-formare|${gruppo}`,
-        attestato: fittizi[fittizi.length - 1]!,
+        attestato: principale,
         attestatiGruppo: fittizi,
-        ciclo: cicloDaFormare(assunzione, dataOggi),
-        daFormare: { dataAssunzione: assunzione },
+        ciclo: cicloDaFormare(termine, dataOggi),
+        daFormare: { dataAssunzione: assunzione, dataNomina: nomina, termine },
       });
     }
   }

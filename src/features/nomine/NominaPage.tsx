@@ -3,6 +3,7 @@
  * Percorso:  src/features/nomine/NominaPage.tsx
  * Data creaz: 12/11/2026
  * Revisioni:
+ *   rev 4 — 05/12/2026 08:26 — Conferma data prima nomina alle nuove assegnazioni.
  *   rev 1 — 12/11/2026 — Una nomina: indice dei nominati a fianco, anteprima della lettera, modifica del testo, PDF (di uno o di tutti i selezionati).
  *   rev 2 — 14/11/2026 — Sedi: con più sedi compare il menu «Sede»; i nominati sono gli incarichi di quel plesso (la formazione resta centrale).
  *            Firmatario e intestazione restano quelli della ditta; il plesso va nel segnaposto {{sede}} e nel nome del file.
@@ -10,6 +11,7 @@
  *            organigramma e Nomine mostrano gli stessi nominativi (con una sede scelta l'incarico è di quel plesso, con «Tutte le sedi»
  *            si aggiunge alla sede principale e si toglie da tutte). Niente nomi scritti a mano per queste nomine.
  */
+import { impostaRuoloConConferma as impostaRuoloDipendente } from "@/features/nomine/conferma-nomina";
 import { useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -22,7 +24,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { IdentitaDitta } from "@/components/IdentitaDitta";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { CHIAVE_SEDI, getSedi } from "@/lib/api/sedi";
-import { CHIAVE_ASSEGNAZIONI_RUOLI, impostaRuoloDipendente } from "@/lib/api/ruoli";
+import { CHIAVE_ASSEGNAZIONI_RUOLI } from "@/lib/api/ruoli";
 import { nomeFileEsportazione } from "@/features/stampe/esporta-file";
 import {
   CHIAVE_MODELLI_NOMINA,

@@ -1,8 +1,10 @@
 /*
  * File:      DipendentiPage.tsx
  * Percorso:  src/features/dipendenti/DipendentiPage.tsx
+ * Data creazione: non registrata nel file originale
  * Pagina Dipendenti: compone elenco, filtri, scheda e modulo con la logica degli hook.
  * Revisioni:
+ *   rev 8 — 05/12/2026 08:30 — Colonne contenute nello schermo per consultare e modificare le nomine.
  *   rev 2 — 26/10/2026 20:10 — Prop bottoniInBarra: nel Cruscotto HR i bottoni Aggancia/Aggiungi
  *            stanno nella barra fissa in alto, non nella scheda.
  *   rev 3 — 28/10/2026 10:00 — Filtro stato contrattuale (In forza/In scadenza/Cessati/Tutti).
@@ -119,8 +121,8 @@ export function DipendentiPage({
         <IntestazioneDipendenti totale={dipendenti.length} onCompletaUnoAUno={() => setCodaAperta(true)} />
       )}
 
-      <section className="mx-auto grid max-w-[1400px] gap-6 px-5 py-6 lg:grid-cols-[1fr_1.2fr]">
-        <div className="rounded-2xl border border-border bg-surface p-4 shadow-[var(--shadow-card)]">
+      <section className="mx-auto grid max-w-[1400px] gap-6 px-5 py-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
+        <div className="min-w-0 rounded-2xl border border-border bg-surface p-4 shadow-[var(--shadow-card)]">
           <FiltriDipendenti
             q={q}
             setQ={setQ}
@@ -152,7 +154,7 @@ export function DipendentiPage({
           />
         </div>
 
-        <div className="rounded-2xl border border-border bg-surface p-5 shadow-[var(--shadow-card)]">
+        <div className="min-w-0 rounded-2xl border border-border bg-surface p-5 shadow-[var(--shadow-card)]">
           {form ? (
             <FormNuovoDipendente
               modo={modifica ? "modifica" : "nuovo"}

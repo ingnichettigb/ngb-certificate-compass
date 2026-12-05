@@ -7,6 +7,7 @@
  * e dati della ditta solo quando la vista è attiva, così le altre viste non fanno richieste in più, e calcola le righe con gli stessi obblighi
  * della matrice abilitazioni e ruoli (vedi obblighi-matrice.ts e da-formare.ts).
  * Revisioni:
+ * - Rev 3 (05/12/2026 08:25): Date di prima nomina al motore da formare.
  * - Rev 1 (28/11/2026 10:01): Prima stesura.
  * - Rev 2 (02/12/2026 10:30): Passa «includiCessati» al calcolo.
  */
@@ -54,7 +55,7 @@ export function useRigheDaFormare({
   const righe = useMemo(() => {
     if (!attivo) return [];
     const obblighi = creaValutatoreObblighi({ attestati, assegnazioni, ruoli, regole, contesto });
-    return calcolaRigheDaFormare({ dipendenti, corsi: tipiCorso, attestati, ...obblighi, oggi: new Date(), includiCessati });
+    return calcolaRigheDaFormare({ dipendenti, corsi: tipiCorso, attestati, assegnazioni, ruoli, regole, ...obblighi, oggi: new Date(), includiCessati });
   }, [attivo, attestati, assegnazioni, ruoli, regole, contesto, dipendenti, tipiCorso, includiCessati]);
 
   return { righe, isLoading: attivo && (caricaDipendenti || caricaCorsi) };

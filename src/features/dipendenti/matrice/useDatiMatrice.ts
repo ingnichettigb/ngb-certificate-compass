@@ -3,6 +3,7 @@
  * Percorso:  src/features/dipendenti/matrice/useDatiMatrice.ts
  * Data creaz: 07/11/2026
  * Revisioni:
+ *   rev 6 — 05/12/2026 08:26 — Conferma data prima nomina alle nuove assegnazioni.
  *   rev 1 — 07/11/2026 — Estratto da MatriceAbilitazioniRuoli.tsx: letture dal database, mappe di assegnazioni e attestati,
  *            regole «obbligo / attestato» e assegnazione del ruolo con un clic. Nessun cambio di comportamento.
  *   rev 2 — 10/11/2026 — Esenzione dall'aggiornamento Preposto per chi ha un RSPP valido (motivoEsenzione).
@@ -10,6 +11,7 @@
  *   rev 4 — 21/11/2026 — Legge anche il grado di rischio della ditta: un corso è dovuto solo se la sua regola vale per la ditta.
  *   rev 5 — 22/11/2026 — motivoInAttesa: le attrezzature di chi non ha ancora completato la formazione Lavoratore risultano «in attesa».
  */
+import { impostaRuoloConConferma as impostaRuoloDipendente } from "@/features/nomine/conferma-nomina";
 import { statoRegistrato } from "@/lib/api/attestati";
 import { useMemo } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -20,7 +22,6 @@ import {
   getAttestati,
   getRuoliSicurezza,
   getAssegnazioniRuoli,
-  impostaRuoloDipendente,
   type Dipendente,
   type TipoCorso,
   CHIAVE_RUOLI,

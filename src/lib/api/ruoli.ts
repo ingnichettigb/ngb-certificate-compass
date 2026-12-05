@@ -1,8 +1,10 @@
 /*
  * File:      ruoli.ts
  * Percorso:  src/lib/api/ruoli.ts
+ * Data creazione: non registrata nel file originale
  * Ruoli di sicurezza (Preposto, Antincendio, …).
  * Revisioni:
+ *   - Rev 7 (05/12/2026 08:23): Prima nomina nelle letture e nel salvataggio; modifica per incarico/sede.
  *   - Rev 2 (2026-10-31 11:00): Chiavi di cache condivise (CHIAVE_RUOLI, CHIAVE_ASSEGNAZIONI_RUOLI) tra Matrice e Scheda.
  *   - Rev 3 (2026-11-13): creaRuoloSicurezza: crea un ruolo e restituisce la riga inserita (serve l'id per collegarlo a una voce dell'organigramma A3).
  *   - Rev 4 (2026-11-13): Incarichi per sede (sede_id). Senza sede indicata = sede principale; per togliere senza sede = da tutte le sedi.
@@ -11,6 +13,7 @@
  *   - Rev 6 (2026-11-23 10:40): DL-RSPP non assegnabile con più di 15 lavoratori (dichiarati o, se non dichiarati, in forza).
  */
 import { leggiTutto, sb } from "./client";
+import { dataIsoValida, dataSpunta } from "@/features/nomine/date-nomina";
 import { CODICE_RUOLO, dlRsppConsentito, MAX_LAVORATORI_DL_RSPP, normalizzaCodice } from "./codici-ruoli";
 
 /**
@@ -36,7 +39,7 @@ export type RuoloSicurezza = {
   richiede?: string | null;
 };
 
-export type AssegnazioneRuolo = { id: string; dipendente_id: string; ruolo_id: string; sede_id?: string | null };
+export type AssegnazioneRuolo = { id: string; dipendente_id: string; ruolo_id: string; sede_id?: string | null; data_nomina?: string | null };
 
 export async function getRuoliSicurezza(): Promise<RuoloSicurezza[]> {
   const { data, error } = await sb.from("ruoli_sicurezza").select("*").order("ordine").order("nome");
@@ -118,7 +121,7 @@ export async function eliminaRuolo(id: string) {
 
 export async function getAssegnazioniRuoli(): Promise<AssegnazioneRuolo[]> {
   return leggiTutto<AssegnazioneRuolo>(() =>
-    sb.from("dipendenti_ruoli").select("id, dipendente_id, ruolo_id, sede_id").order("id"),
+    sb.from("dipendenti_ruoli").select("id, dipendente_id, ruolo_id, sede_id, data_nomina").order("id"),
   );
 }
 
@@ -127,13 +130,17 @@ export async function getAssegnazioniRuoli(): Promise<AssegnazioneRuolo[]> {
  * - assegna senza «sede_id»: va nella sede principale (comportamento di sempre);
  * - toglie senza «sede_id»: toglie l'incarico da tutte le sedi; con «sede_id»: solo da quella sede.
  */
-export async function impostaRuoloDipendente(dipendente_id: string, ruolo_id: string, assegnato: boolean, sede_id?: string) {
+export async function impostaRuoloDipendente(dipendente_id: string, ruolo_id: string, assegnato: boolean, sede_id?: string, data_nomina?: string) {
   if (assegnato) {
     await verificaSogliaDlRspp(ruolo_id);
+    if (data_nomina !== undefined && !dataIsoValida(data_nomina)) throw new Error("Data prima nomina non valida");
+    const esistenti = await getAssegnazioniRuoli();
+    const esistente = esistenti.find((a) => a.dipendente_id === dipendente_id && a.ruolo_id === ruolo_id && (!sede_id || a.sede_id === sede_id));
+    const dataNomina = data_nomina ?? esistente?.data_nomina ?? dataSpunta();
     // Senza sede il trigger del DB (imposta_sede_default) assegna la sede principale prima del controllo di unicità
     const { error } = await sb
       .from("dipendenti_ruoli")
-      .upsert(sede_id ? { dipendente_id, ruolo_id, sede_id } : { dipendente_id, ruolo_id }, { onConflict: "dipendente_id,ruolo_id,sede_id" });
+      .upsert(sede_id ? { dipendente_id, ruolo_id, sede_id, data_nomina: dataNomina } : { dipendente_id, ruolo_id, data_nomina: dataNomina }, { onConflict: "dipendente_id,ruolo_id,sede_id" });
     if (error) throw error;
   } else {
     let q = sb.from("dipendenti_ruoli").delete().eq("dipendente_id", dipendente_id).eq("ruolo_id", ruolo_id);
@@ -141,6 +148,14 @@ export async function impostaRuoloDipendente(dipendente_id: string, ruolo_id: st
     const { error } = await q;
     if (error) throw error;
   }
+}
+
+/** Aggiorna una sola assegnazione, senza cambiare le altre sedi. */
+export async function aggiornaDataNomina(id: string, data_nomina: string) {
+  if (!dataIsoValida(data_nomina)) throw new Error("Data prima nomina non valida");
+  const { data, error } = await sb.from("dipendenti_ruoli").update({ data_nomina }).eq("id", id).select("id").single();
+  if (error) throw error;
+  if (!data) throw new Error("Incarico non trovato");
 }
 
 /** Ruoli effettivi del dipendente: quelli spuntati + quelli obbligatori per tutti. */

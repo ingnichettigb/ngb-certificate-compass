@@ -3,8 +3,10 @@
  * Percorso:  src/features/stampe/components/DialogAssegnaRuoliSede.tsx
  * Data creaz: 13/11/2026
  * Revisioni:
+ *   rev 2 — 05/12/2026 08:26 — Conferma data prima nomina alle nuove assegnazioni.
  *   rev 1 — 13/11/2026 — Finestra per assegnare i lavoratori alle squadre di emergenza distinguendo la sede (plesso).
  */
+import { impostaRuoloConConferma as impostaRuoloDipendente } from "@/features/nomine/conferma-nomina";
 import { useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Building2, CheckSquare, Users } from "lucide-react";
@@ -17,7 +19,6 @@ import { Input } from "@/components/ui/input";
 import type { Dipendente } from "@/lib/api";
 import {
   CHIAVE_ASSEGNAZIONI_RUOLI,
-  impostaRuoloDipendente,
   type AssegnazioneRuolo,
   type RuoloSicurezza,
 } from "@/lib/api/ruoli";

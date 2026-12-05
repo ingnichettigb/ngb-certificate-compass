@@ -10,6 +10,9 @@
 <!-- LOVABLE:END -->
 
 ## Rules
+- Keep A3 presentation helpers in their own module — the appointment-enabled A3 screen remains below the project file-size limit.
+- Interactive role assignments use the shared first-appointment dialog; data imports use the API directly — keeps confirmation consistent without prompting during bulk imports.
+- Store appointment dates per role assignment/site and use shared civil-date helpers for missing-training deadlines — keeps appointment dates separate from employment and course-cycle anchors.
 - App ported from a colleague project; keep its code intact and change only branding unless asked — why: owner wants the working app as-is.
 - Files live in private storage bucket "attestati" read via signed URLs — why: public buckets are blocked in this workspace.
 - Store the normalized PNG logo on the Ditta record and use shared identity helpers and its query key for screens and PDFs — why: saved changes and removal propagate without expiring URLs or public storage.

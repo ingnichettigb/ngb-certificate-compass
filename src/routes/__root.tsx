@@ -3,6 +3,7 @@
  * Percorso: src/routes/__root.tsx
  * Data creazione: non registrata nel file originale
  * Revisioni:
+ *   rev 3 — 05/12/2026 08:24 — Finestra unica di conferma e modifica prima nomina.
  *   rev 1 — 12/11/2026 06:53 — Metadati senza marchio fisso; anagrafica anche nel modulo pubblico.
  *   rev 2 — 13/11/2026 09:55 — Fumetti informativi globali (TooltipProvider + AiutoAutomatico).
  */
@@ -22,6 +23,7 @@ import { useEffect, type ReactNode } from "react";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AiutoAutomatico } from "@/components/ui/aiuto-automatico";
+import { DialogDataNomina } from "@/features/nomine/DialogDataNomina";
 import { BarraNavigazioneFissa } from "@/components/layout/BarraNavigazioneFissa";
 import { IdentitaDitta } from "@/components/IdentitaDitta";
 import { mostraBarra } from "@/components/layout/voci-navigazione";
@@ -147,6 +149,7 @@ function RootComponent() {
       <Outlet />
       <Toaster richColors position="top-center" />
       <AiutoAutomatico />
+      <DialogDataNomina />
       </TooltipProvider>
     </QueryClientProvider>
   );

@@ -6,6 +6,7 @@
  * Esportazione (Excel o CSV) dell'elenco mostrato nella pagina Scadenze, con le stesse righe e lo stesso ordine dello schermo.
  * Usa l'esportatore comune delle tabelle (nome file 030ArchAttestati_AAMMGGhhmm_<nome>.<estensione>).
  * Revisioni:
+ * - Rev 4 (05/12/2026 08:25): Esporta il termine da prima nomina, non la data di assunzione.
  * - Rev 1 (28/11/2026 09:11): Prima stesura.
  * - Rev 2 (28/11/2026 10:01): Righe «Da formare»: stato «Da formare», «Da svolgere entro…» al posto della scadenza, nota «Nessun attestato registrato».
  * - Rev 3 (04/12/2026 20:35): «vista» accetta il testo delle spunte scelte.
@@ -88,7 +89,7 @@ export function tabellaScadenze(righe: RigaScadenzaDati[], { vista, ruoloNome }:
         r.daFormare ? "" : formatData(a.data_corso),
         r.ciclo.dataAncora ? formatData(r.ciclo.dataAncora) : "",
         r.daFormare
-          ? testoDaSvolgere(r.daFormare.dataAssunzione)
+          ? testoDaSvolgere(r.daFormare.termine)
           : r.ciclo.scadenzaEffettiva
             ? formatData(r.ciclo.scadenzaEffettiva)
             : "Non scade",

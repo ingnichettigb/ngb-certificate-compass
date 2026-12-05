@@ -3,6 +3,7 @@
  * Percorso:      src/features/dipendenti/components/SelettoreCorsiDipendente.tsx
  * Data creazione: 2026-10-28
  * Revisioni:
+ *   rev 8 — 05/12/2026 08:26 — Conferma data prima nomina alle nuove assegnazioni.
  *   - Rev 1 (2026-10-28 21:40): Menu a tendina con spunte per corsi del piano formativo,
  *     tasto per inserimento nuovo corso nel catalogo, bottoni attivi con verifica attestato e 
  *     sincronizzazione bidirezionale con la matrice generale.
@@ -17,6 +18,7 @@
  *   - Rev 6 (2026-11-21): Il corso è dovuto solo se la sua regola vale per la ditta (grado di rischio): come nella Matrice.
  *   - Rev 7 (2026-11-22): Le attrezzature di chi non ha completato la formazione Lavoratore risultano «in attesa» (badge grigio), non «da svolgere».
  */
+import { impostaRuoloConConferma as impostaRuoloDipendente } from "@/features/nomine/conferma-nomina";
 import { useState, useMemo } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -54,7 +56,6 @@ import {
   type TipoCorso,
   getTipiCorso,
   aggiungiTipoCorso,
-  impostaRuoloDipendente,
   CHIAVE_RUOLI,
   CHIAVE_ASSEGNAZIONI_RUOLI,
 } from "@/lib/api";
@@ -133,6 +134,7 @@ export function SelettoreCorsiDipendente({
       }
 
       const attivo = haObbligoCorso(corso);
+      if (!attivo) setAperto(false);
       await impostaRuoloDipendente(corrente.id, ruolo.id, !attivo);
       await Promise.all([
         qc.invalidateQueries({ queryKey: CHIAVE_ASSEGNAZIONI_RUOLI }),

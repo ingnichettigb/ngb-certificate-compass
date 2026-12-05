@@ -20,6 +20,7 @@ export type Database = {
           id: string
           nome: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -56,6 +57,7 @@ export type Database = {
           url_foto_fronte: string | null
           url_foto_retro: string | null
         }
+        ComputedFields: never
         Insert: {
           codice_fiscale: string
           created_at?: string
@@ -146,6 +148,7 @@ export type Database = {
           updated_at: string
           visibile_lavoratore: boolean
         }
+        ComputedFields: never
         Insert: {
           macro_categoria: string
           updated_at?: string
@@ -168,6 +171,7 @@ export type Database = {
           id: string
           usi: number
         }
+        ComputedFields: never
         Insert: {
           attivo?: boolean
           codice: string
@@ -218,6 +222,7 @@ export type Database = {
           tipo_corso_nome: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           archiviato?: boolean
           argomenti?: string[]
@@ -302,6 +307,7 @@ export type Database = {
           tipo_contratto: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           classe_concorso?: string | null
           codice_ateco?: string | null
@@ -361,13 +367,16 @@ export type Database = {
       dipendenti_ruoli: {
         Row: {
           created_at: string
+          data_nomina: string | null
           dipendente_id: string
           id: string
           ruolo_id: string
           sede_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
+          data_nomina?: string | null
           dipendente_id: string
           id?: string
           ruolo_id: string
@@ -375,6 +384,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          data_nomina?: string | null
           dipendente_id?: string
           id?: string
           ruolo_id?: string
@@ -409,7 +419,7 @@ export type Database = {
           aspp: string | null
           cap: string | null
           codice_fiscale: string | null
-          codici_ateco: Json
+          codici_ateco: NonNullable<Json>
           comune: string | null
           created_at: string
           datore_di_lavoro: string | null
@@ -418,12 +428,13 @@ export type Database = {
           email_mittente_resend: string | null
           id: boolean
           indirizzo: string | null
+          intestazione_ufficiale: string | null
           livello_antincendio: number | null
           logo_data_url: string | null
           medico_competente: string | null
           n_lavoratori_data_aggiornamento: string | null
           n_lavoratori_dichiarato: number | null
-          organigramma_voci: Json
+          organigramma_voci: NonNullable<Json>
           partita_iva: string | null
           pec: string | null
           presenze_contemporanee_max: number | null
@@ -435,14 +446,16 @@ export type Database = {
           rischio_ditta: string | null
           rls: string | null
           rspp: string | null
+          sito_web: string | null
           telefono: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           aspp?: string | null
           cap?: string | null
           codice_fiscale?: string | null
-          codici_ateco?: Json
+          codici_ateco?: NonNullable<Json>
           comune?: string | null
           created_at?: string
           datore_di_lavoro?: string | null
@@ -451,12 +464,13 @@ export type Database = {
           email_mittente_resend?: string | null
           id?: boolean
           indirizzo?: string | null
+          intestazione_ufficiale?: string | null
           livello_antincendio?: number | null
           logo_data_url?: string | null
           medico_competente?: string | null
           n_lavoratori_data_aggiornamento?: string | null
           n_lavoratori_dichiarato?: number | null
-          organigramma_voci?: Json
+          organigramma_voci?: NonNullable<Json>
           partita_iva?: string | null
           pec?: string | null
           presenze_contemporanee_max?: number | null
@@ -468,6 +482,7 @@ export type Database = {
           rischio_ditta?: string | null
           rls?: string | null
           rspp?: string | null
+          sito_web?: string | null
           telefono?: string | null
           updated_at?: string
         }
@@ -475,7 +490,7 @@ export type Database = {
           aspp?: string | null
           cap?: string | null
           codice_fiscale?: string | null
-          codici_ateco?: Json
+          codici_ateco?: NonNullable<Json>
           comune?: string | null
           created_at?: string
           datore_di_lavoro?: string | null
@@ -484,12 +499,13 @@ export type Database = {
           email_mittente_resend?: string | null
           id?: boolean
           indirizzo?: string | null
+          intestazione_ufficiale?: string | null
           livello_antincendio?: number | null
           logo_data_url?: string | null
           medico_competente?: string | null
           n_lavoratori_data_aggiornamento?: string | null
           n_lavoratori_dichiarato?: number | null
-          organigramma_voci?: Json
+          organigramma_voci?: NonNullable<Json>
           partita_iva?: string | null
           pec?: string | null
           presenze_contemporanee_max?: number | null
@@ -501,6 +517,7 @@ export type Database = {
           rischio_ditta?: string | null
           rls?: string | null
           rspp?: string | null
+          sito_web?: string | null
           telefono?: string | null
           updated_at?: string
         }
@@ -519,6 +536,7 @@ export type Database = {
           tipo_personalizzato: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           codice_fiscale: string
           created_at?: string
@@ -565,6 +583,7 @@ export type Database = {
           ordine: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           applica?: boolean
           created_at?: string
@@ -604,6 +623,7 @@ export type Database = {
           updated_at: string
           voce: string
         }
+        ComputedFields: never
         Insert: {
           anno?: number | null
           applica?: boolean
@@ -649,6 +669,7 @@ export type Database = {
           stato: string
           tipo_corso_nome: string | null
         }
+        ComputedFields: never
         Insert: {
           argomenti_mancanti?: string[]
           attestato_chiusura_id?: string | null
@@ -711,6 +732,7 @@ export type Database = {
           nome: string
           usi: number
         }
+        ComputedFields: never
         Insert: {
           attivo?: boolean
           classe_concorso?: string | null
@@ -744,6 +766,7 @@ export type Database = {
           titolo: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           chiusura?: string
           corpo?: string
@@ -776,6 +799,7 @@ export type Database = {
           id: string
           testo: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -795,6 +819,7 @@ export type Database = {
           id: string
           ore: number | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           etichetta: string
@@ -823,6 +848,7 @@ export type Database = {
           updated_at: string
           valore: string
         }
+        ComputedFields: never
         Insert: {
           applica?: boolean
           corso_aggiornamento?: string | null
@@ -883,6 +909,7 @@ export type Database = {
           ordine: number
           richiede_classe_concorso: boolean
         }
+        ComputedFields: never
         Insert: {
           attivo?: boolean
           created_at?: string
@@ -916,6 +943,7 @@ export type Database = {
           updated_at: string
           versione_ateco: string
         }
+        ComputedFields: never
         Insert: {
           applica?: boolean
           codice: string
@@ -957,6 +985,7 @@ export type Database = {
           richiede: string | null
           tipo: string
         }
+        ComputedFields: never
         Insert: {
           applica?: boolean
           attivo?: boolean
@@ -1010,6 +1039,7 @@ export type Database = {
           provincia: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           attiva?: boolean
           cap?: string | null
@@ -1053,6 +1083,7 @@ export type Database = {
           note: string | null
           ordine: number
         }
+        ComputedFields: never
         Insert: {
           a?: number | null
           ambito: string
@@ -1089,6 +1120,7 @@ export type Database = {
           ordine: number
           reparto_id: string
         }
+        ComputedFields: never
         Insert: {
           attivo?: boolean
           codice?: string | null
@@ -1132,9 +1164,11 @@ export type Database = {
           ordine: number | null
           ore_aggiornamento: number | null
           ore_minime_legge: number | null
+          tolleranza_ritardo_mesi: number | null
           updated_at: string
           visibile_lavoratore: boolean | null
         }
+        ComputedFields: never
         Insert: {
           anni_aggiornamento?: number | null
           codice?: string | null
@@ -1149,6 +1183,7 @@ export type Database = {
           ordine?: number | null
           ore_aggiornamento?: number | null
           ore_minime_legge?: number | null
+          tolleranza_ritardo_mesi?: number | null
           updated_at?: string
           visibile_lavoratore?: boolean | null
         }
@@ -1166,6 +1201,7 @@ export type Database = {
           ordine?: number | null
           ore_aggiornamento?: number | null
           ore_minime_legge?: number | null
+          tolleranza_ritardo_mesi?: number | null
           updated_at?: string
           visibile_lavoratore?: boolean | null
         }
@@ -1184,7 +1220,7 @@ export type Database = {
         Args: { p_classe?: string; p_nome: string }
         Returns: undefined
       }
-      sede_principale_id: { Args: never; Returns: string }
+      sede_principale_id: { Args: Record<PropertyKey, never>; Returns: string }
     }
     Enums: {
       [_ in never]: never

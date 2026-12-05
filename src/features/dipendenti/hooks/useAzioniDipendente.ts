@@ -1,15 +1,17 @@
 /*
  * File:      useAzioniDipendente.ts
  * Percorso:  src/features/dipendenti/hooks/useAzioniDipendente.ts
+ * Data creazione: non registrata nel file originale
+ * Revisioni: Rev 1 — 05/12/2026 08:26 — Conferma della data prima nomina.
  * Azioni sul dipendente: ruoli, integrazioni DVR, salvataggio e cambio reparto.
  */
+import { impostaRuoloConConferma as impostaRuoloDipendente } from "@/features/nomine/conferma-nomina";
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
   aggiornaRepartoDipendente,
   chiudiIntegrazioneDvr,
-  impostaRuoloDipendente,
   upsertDipendente,
   type Dipendente,
   type IntegrazioneDvr,

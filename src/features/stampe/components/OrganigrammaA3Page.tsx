@@ -4,11 +4,6 @@
  * Data creaz: 10/11/2026
  * Revisioni:
  *   rev 1 — 10/11/2026 16:10 — Tavola «Organigramma della sicurezza» in A3 orizzontale sul modello del Liceo.
- *   rev 2 — 10/11/2026 18:00 — Tavola su un unico foglio A3 orizzontale, zero salto pagina.
- *   rev 3 — 11/11/2026 — Vertice su fascia superiore e riquadri in 3 colonne affiancate.
- *   rev 4 — 11/11/2026 — Bottoni «Stampa» e «Genera PDF A3».
- *   rev 5 — 12/11/2026 — Bottoni esclusivi «Preposti con nomi» / «Categorie preposti».
- *   rev 6 — 12/11/2026 — Nomi in forma breve (COGNOME + iniziali puntate).
  *   rev 7 — 13/11/2026 — Legenda «* da formare» a destra.
  *   rev 8 — 13/11/2026 — Stile verde per voci aggiuntive, campi azzurri e suggerimenti al passaggio del mouse.
  *   rev 9 — 13/11/2026 13:40 — Integrazione finestra di aggiunta voce (ruolo DB azzurro / nota marroncina) e griglia schede colorate.
@@ -21,7 +16,9 @@
  *            o antincendio della sede scelta non hanno addetti formati.
  *   rev 14 — 16/11/2026 — Voci azzurre collegate al ruolo DB: nominativi scelti tra i lavoratori (dipendenti_ruoli), in MAIUSCOLO e per sede;
  *            «Aggiungi» e «Togli» salvano subito. Le tre voci fisse (registro, DPI, SDS) si collegano ai loro ruoli.
+ *   rev 15 — 05/12/2026 08:26 — Conferma data prima nomina alle nuove assegnazioni.
  */
+import { impostaRuoloConConferma as impostaRuoloDipendente } from "@/features/nomine/conferma-nomina";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -29,111 +26,20 @@ import { AlertTriangle, ArrowLeft, Building2, FileDown, Plus, Printer, Save, Use
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { TooltipProvider } from "@/components/ui/tooltip";
 import { getAttestati, getDipendenti } from "@/lib/api";
-import { CHIAVE_ASSEGNAZIONI_RUOLI, CHIAVE_RUOLI, creaRuoloSicurezza, getAssegnazioniRuoli, getRuoliSicurezza, impostaRuoloDipendente } from "@/lib/api/ruoli";
+import { CHIAVE_ASSEGNAZIONI_RUOLI, CHIAVE_RUOLI, creaRuoloSicurezza, getAssegnazioniRuoli, getRuoliSicurezza } from "@/lib/api/ruoli";
 import { CHIAVE_DITTA, getDitta, type VoceOrganigramma } from "@/lib/api/ditta";
 import { CHIAVE_SEDI, getSedi } from "@/lib/api/sedi";
-import { applicaModoPreposti, calcolaBlocchiA3, nomiVoceRuolo, normalizzaVociOrganigramma, salvaVociOrganigramma, type BloccoOrganigramma, type ModoPreposti, type NomeBlocco } from "../organigramma-a3";
+import { applicaModoPreposti, calcolaBlocchiA3, nomiVoceRuolo, normalizzaVociOrganigramma, salvaVociOrganigramma, type ModoPreposti } from "../organigramma-a3";
 import { collegaRuoliFissi, eVoceDaDb } from "../ruoli-organigramma";
 import { COLONNE_TAVOLA, impaginaPerFunzione, type ElementoFunzionale } from "../impagina-organigramma-a3";
 import { costruisciRiquadriPdf, scaricaPdfOrganigrammaA3 } from "../esporta-organigramma-a3-pdf";
 import { PannelloVociOrganigramma } from "./PannelloVociOrganigramma";
 import { DialogAggiungiVoceOrganigramma } from "./DialogAggiungiVoceOrganigramma";
 import { DialogAssegnaRuoliSede } from "./DialogAssegnaRuoliSede";
+import { AREA_A3_MM, PX_PER_MM, STILE_A3, ATTIVO, TITOLO_VERDE, Suggerimento, SUGG_DITTA, SUGG_VOCE, annoScolastico, Riquadro, Figura } from "./elementi-organigramma-a3";
 import { squadreScoperte } from "../copertura-squadre";
-
-/** Area utile A3 orizzontale con margine 8 mm: 420−16 = 404 mm di larghezza, 297−16 = 281 mm di altezza. */
-const AREA_A3_MM = { larghezza: 404, altezza: 281 };
-const PX_PER_MM = 96 / 25.4;
-
-const STILE_A3 = `
-  .tavola-a3 { width: 420mm; min-height: 297mm; }
-  @media print {
-    @page { size: A3 landscape; margin: 8mm; }
-    html, body { height: auto !important; background: #fff !important; }
-    .tavola-a3 {
-      width: ${AREA_A3_MM.larghezza}mm !important;
-      height: ${AREA_A3_MM.altezza}mm !important;
-      min-height: 0 !important;
-      margin: 0 !important;
-      padding: 0 !important;
-      overflow: hidden !important;
-      box-sizing: border-box;
-      break-inside: avoid; break-after: avoid; page-break-after: avoid;
-      -webkit-print-color-adjust: exact; print-color-adjust: exact;
-    }
-    .tavola-a3-interno {
-      transform: scale(var(--adatta, 1));
-      transform-origin: top left;
-      width: calc(${AREA_A3_MM.larghezza}mm / var(--adatta, 1));
-    }
-    .tavola-a3 .riquadro-a3 { padding: 1mm 1.5mm !important; }
-    .tavola-a3 li { line-height: 1.15 !important; }
-  }
-`;
-
-/** Bottone di scelta attivo: verde scuro con testo bianco (come i pulsanti del pannello filtri). */
-const ATTIVO = "border-emerald-950 bg-emerald-800 text-white shadow-md hover:border-emerald-950 hover:bg-emerald-900 hover:text-white active:bg-emerald-950 dark:bg-emerald-700";
-
-/** Titolo apribile «Voci aggiuntive»: stile pulsanti verdi (sfondo verdino, bordo verde elettrico). */
-const TITOLO_VERDE =
-  "cursor-pointer rounded-lg border-2 border-emerald-500 bg-emerald-50 px-3 py-2 text-sm font-semibold text-emerald-950 shadow-sm transition-all hover:border-emerald-600 hover:bg-emerald-100 dark:border-emerald-400 dark:bg-emerald-950/40 dark:text-emerald-100";
-
-function Suggerimento({ testo, children, lato = "bottom" }: { testo: string; children: React.ReactNode; lato?: "top" | "bottom" | "left" | "right" }) {
-  return (
-    <Tooltip>
-      <TooltipTrigger asChild>{children}</TooltipTrigger>
-      <TooltipContent side={lato} className="max-w-xs text-xs leading-snug">{testo}</TooltipContent>
-    </Tooltip>
-  );
-}
-
-const SUGG_SQUADRA = "Nominativi presi dagli incarichi assegnati ai lavoratori. L'asterisco indica chi è da formare (nessun attestato valido per l'incarico).";
-const SUGG_DITTA = "Dato preso dall'anagrafica Ditta: si modifica da lì.";
-const SUGG_VOCE = "Voce libera o ruolo dell'organigramma: titolo e nominativi si modificano da «Voci aggiuntive», in alto.";
-
-const annoScolastico = (d = new Date()) => {
-  const y = d.getMonth() >= 8 ? d.getFullYear() : d.getFullYear() - 1;
-  return `${y}-${y + 1}`;
-};
-
-function Nomi({ elenco }: { elenco: NomeBlocco[] }) {
-  return (
-    <>
-      {elenco.map((n, i) => (
-        <li key={`${n.testo}-${i}`} className="leading-tight" style={{ breakInside: "avoid" }}>{n.testo}{n.daFormare && <b> *</b>}</li>
-      ))}
-    </>
-  );
-}
-
-function Riquadro({ b, colonne = 1, className = "" }: { b: BloccoOrganigramma; colonne?: 1 | 2; className?: string }) {
-  const vuoto = !b.ata.length && !b.docenti.length;
-  return (
-    <Suggerimento testo={SUGG_SQUADRA}>
-      <section className={`riquadro-a3 border border-foreground p-1.5 ${className}`} style={{ breakInside: "avoid" }}>
-        <h3 className="mb-1 text-[13px] font-bold uppercase">{b.titolo}</h3>
-        <ul className="text-[12px]" style={{ columnCount: colonne, columnGap: "4mm" }}>
-          <Nomi elenco={b.ata} />
-          {colonne === 1 && b.ata.length > 0 && b.docenti.length > 0 && <li className="h-2" aria-hidden />}
-          <Nomi elenco={b.docenti.map((n) => ({ ...n, testo: `Prof. ${n.testo}` }))} />
-          {vuoto && <li className="italic text-muted-foreground">Nessun incarico assegnato</li>}
-        </ul>
-      </section>
-    </Suggerimento>
-  );
-}
-
-function Figura({ etichetta, valore }: { etichetta: string; valore: string | null | undefined }) {
-  return (
-    <Suggerimento testo={SUGG_DITTA}>
-      <div className="border border-foreground px-2 py-1 text-[13px]">
-        <b>{etichetta}</b> {valore || "—"}
-      </div>
-    </Suggerimento>
-  );
-}
 
 export function OrganigrammaA3Page() {
   const qc = useQueryClient();

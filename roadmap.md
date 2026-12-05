@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Data prima nomina: colonna e allineamento pregresso, conferma alle assegnazioni, modifica nella scheda e termini Scadenze.
 - [x] Backup dati prima della bonifica ruoli
 - [x] Riconoscimento ruoli per codice stabile (mappatura corsi)
 - [x] Bonifica tabella ruoli nel database (12 ruoli ufficiali)

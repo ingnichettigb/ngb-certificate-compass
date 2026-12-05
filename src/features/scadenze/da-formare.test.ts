@@ -5,13 +5,14 @@
  * Data creazione: 28/11/2026 10:01
  * Test delle righe «Da formare / Mancanti» (da-formare.ts) e della vista corrispondente in filtraScadenze.
  * Revisioni:
+ * - Rev 2 (05/12/2026 08:27): Termini dalla nomina, assunzione solo Lavoratore e priorità base 12 ore.
  * - Rev 1 (28/11/2026 10:01): Prima stesura.
  */
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@/integrations/supabase/client", () => ({ supabase: {} }));
 
-import type { Attestato, Dipendente, TipoCorso } from "@/lib/api";
+import type { Attestato, Dipendente, TipoCorso, RuoloSicurezza } from "@/lib/api";
 import { calcolaRigheDaFormare, nomiCorsiDaFormare, testoDaSvolgere } from "./da-formare";
 import { filtraScadenze } from "./filtri";
 import { TUTTI, VISTA_DA_FORMARE } from "./types";
@@ -92,7 +93,7 @@ describe("calcolaRigheDaFormare", () => {
     expect(r.attestato.tipi_corso?.nome_corso).toBe("Preposto");
     expect(r.attestatiGruppo.map((a) => a.tipi_corso?.codice)).toEqual(["PRP-AGG-06", "PRP-BAS-08"]);
     expect(r.daFormare?.dataAssunzione).toBe("2022-09-01");
-    expect(r.ciclo.scadenzaEffettiva).toBe("2022-09-01");
+    expect(r.ciclo.scadenzaEffettiva).toBeNull();
     expect(r.attestato.data_corso).toBe("");
   });
 
@@ -230,9 +231,10 @@ describe("vista «Da formare / Mancanti» in filtraScadenze", () => {
     expect(filtraScadenze({ ...base, vista: VISTA_DA_FORMARE, q: "zeta" })).toHaveLength(2);
   });
 
-  it("ordina per scadenza (data di assunzione): chi non ha la data va in fondo", () => {
+  it("senza nomina non usa l'assunzione per ordinare gli incarichi", () => {
     const r = filtraScadenze({ ...base, vista: VISTA_DA_FORMARE, corsoSelezionato: "Preposto", sortCol: "scadenza" });
     expect(r.map((x) => x.attestato.dipendenti?.cognome)).toEqual(["ZETA", "ALFA", "MEDIO"]);
+    expect(r.map((x) => x.ciclo.scadenzaEffettiva)).toEqual([null, null, null]);
   });
 
   it("le altre viste ignorano le righe «Da formare»", () => {
@@ -242,5 +244,30 @@ describe("vista «Da formare / Mancanti» in filtraScadenze", () => {
 
   it("nomiCorsiDaFormare elenca i corsi attesi", () => {
     expect(nomiCorsiDaFormare(righeDaFormare)).toEqual(["Preposto", "Primo soccorso"]);
+  });
+});
+
+describe("termini della formazione di ruolo", () => {
+  const preposto: RuoloSicurezza = { id: "prp", nome: "Preposto", codice: "PREPOSTO", descrizione: null, macro_categoria: "Preposto", obbligatorio_tutti: false, attivo: true, ordine: 1 };
+  const isabella = dip("isabella", "ISABELLA VALENZI", { data_assunzione: "2015-09-01" });
+  const base12 = corso("base12", "Preposto", "Preposto", "Preposto", "PRP-BAS-12", 10);
+  const integrazione = corso("int6", "Integrazione Preposto", "Preposto", "Base", "PRP-INT-06", 1);
+  const parametri = { dipendenti: [isabella], corsi: [base12], attestati: [], haObbligoCorso: () => true, oggi: OGGI, ruoli: [preposto] };
+  it("Isabella nominata 01/09/2026 ha termine 31/10/2026, mai 2015", () => {
+    const righe = calcolaRigheDaFormare({ ...parametri, assegnazioni: [{ id: "nomina", dipendente_id: isabella.id, ruolo_id: preposto.id, data_nomina: "2026-09-01" }] });
+    expect(righe[0]?.ciclo.scadenzaEffettiva).toBe("2026-10-31");
+    expect(righe[0]?.daFormare?.dataNomina).toBe("2026-09-01");
+  });
+  it("un incarico senza nomina non ricade sull'assunzione remota", () => {
+    expect(calcolaRigheDaFormare(parametri)[0]?.ciclo.scadenzaEffettiva).toBeNull();
+  });
+  it("Lavoratore decorre dall'assunzione più 60 giorni", () => {
+    const gen = corso("gen", "Generale", "Sicurezza Lavoratori", "Base", "SIC-GEN-04");
+    const righe = calcolaRigheDaFormare({ ...parametri, dipendenti: [dip("nuovo", "NUOVO", { data_assunzione: "2026-09-01" })], corsi: [gen] });
+    expect(righe[0]?.ciclo.scadenzaEffettiva).toBe("2026-10-31");
+  });
+  it("senza corsi Preposto propone il base PRP-BAS-12 prima dell'integrazione", () => {
+    const righe = calcolaRigheDaFormare({ ...parametri, corsi: [integrazione, base12] });
+    expect(righe[0]?.attestato.tipi_corso?.codice).toBe("PRP-BAS-12");
   });
 });
