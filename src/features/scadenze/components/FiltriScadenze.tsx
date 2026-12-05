@@ -11,6 +11,7 @@
  * - Rev 4 (28/11/2026 10:01): Nuova voce «Da formare / Mancanti» nel menù periodo (dopo «Scaduti»).
  * - Rev 5 (02/12/2026 09:25): Spunta «Includi cessati / non in servizio» (spenta di default).
  * - Rev 6 (04/12/2026 20:35): Il menù periodo diventa SelettorePeriodo (spunte cumulative con spunta «Tutti»).
+ * - Rev 7 (05/12/2026 09:15): Spunte incarichi/cessati con il formato unico dei bottoni.
  */
 import { Archive, Search, ShieldCheck } from "lucide-react";
 import { SelettorePeriodo } from "./SelettorePeriodo";
@@ -23,6 +24,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { STILE_BOTTONE } from "@/components/ui/stile-bottoni";
 import { TUTTI, type PeriodoScadenza } from "../types";
 
 export function FiltriScadenze({
@@ -129,7 +131,7 @@ export function FiltriScadenze({
     {/* Filtro incarichi attualmente assegnati */}
     <label
       data-aiuto={ruoloSelezionato !== TUTTI ? "Con un ruolo scelto si vedono solo le persone a cui l'incarico è realmente assegnato" : undefined}
-      className="flex cursor-pointer select-none items-center gap-2 rounded-md border border-border bg-muted/40 px-3 py-2 text-sm font-medium text-foreground hover:bg-muted/70">
+      className={`flex h-9 cursor-pointer select-none items-center gap-2 px-3 text-sm ${STILE_BOTTONE}`}>
       <Checkbox
         checked={soloIncarichiAssegnati || ruoloSelezionato !== TUTTI}
         disabled={ruoloSelezionato !== TUTTI}
@@ -142,7 +144,7 @@ export function FiltriScadenze({
     {/* Lavoratori cessati: esclusi di default */}
     <label
       data-aiuto="Di default si vedono solo i lavoratori in servizio; spunta per vedere anche i cessati"
-      className="flex cursor-pointer select-none items-center gap-2 rounded-md border border-border bg-muted/40 px-3 py-2 text-sm font-medium text-foreground hover:bg-muted/70">
+      className={`flex h-9 cursor-pointer select-none items-center gap-2 px-3 text-sm ${STILE_BOTTONE}`}>
       <Checkbox checked={includiCessati} onCheckedChange={(v) => setIncludiCessati(Boolean(v))} />
       <Archive className="size-4 text-primary" />
       <span>Includi cessati / non in servizio</span>

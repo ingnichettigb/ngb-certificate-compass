@@ -6,6 +6,7 @@
  *   rev 1 — 20/09/2026 10:00 — Componente Select standard Radix UI.
  *   rev 2 — 04/11/2026 08:00 — z-index di SelectContent portato a z-[200] per sovrapporsi
  *            correttamente ai dialoghi modali (z-[150]) e consentire la selezione delle opzioni.
+ *   rev 3 — 05/12/2026 09:15 — SelectTrigger con il formato unico dei bottoni (stile-bottoni).
  */
 "use client";
 
@@ -14,6 +15,7 @@ import * as SelectPrimitive from "@radix-ui/react-select";
 import { Check, ChevronDown, ChevronUp } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { STILE_BOTTONE } from "./stile-bottoni";
 
 const Select = SelectPrimitive.Root;
 
@@ -28,7 +30,8 @@ const SelectTrigger = React.forwardRef<
   <SelectPrimitive.Trigger
     ref={ref}
     className={cn(
-      "flex h-9 w-full items-center justify-between whitespace-nowrap rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm ring-offset-background cursor-pointer data-[placeholder]:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring disabled:cursor-not-allowed disabled:opacity-50 [&>span]:line-clamp-1",
+      "flex h-9 w-full items-center justify-between whitespace-nowrap px-3 py-2 text-sm cursor-pointer data-[placeholder]:text-primary focus:outline-hidden focus:ring-2 disabled:cursor-not-allowed disabled:opacity-50 [&>span]:line-clamp-1",
+      STILE_BOTTONE,
       className,
     )}
     {...props}

@@ -11,18 +11,19 @@
  *   rev 5 — 12/11/2026 06:53 — Identità aziendale condivisa su tutte le pagine del gestionale.
  *   rev 6 — 12/11/2026 — Tolti logo e nome della scuola dall'interno di ogni bottone (erano ripetuti su tutti): i bottoni tornano a icona + etichetta.
  *            L'identità resta una volta sola: sotto la barra sugli schermi stretti, nell'intestazione della Home e nelle stampe.
+ *   rev 7 — 05/12/2026 09:15 — Stile dei bottoni preso dal centro unico stile-bottoni.
  */
 import { Fragment } from "react";
 import { Link } from "@tanstack/react-router";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { MenuSistema } from "./MenuSistema";
 import { IdentitaDitta } from "@/components/IdentitaDitta";
+import { STILE_BOTTONE, STILE_BOTTONE_ATTIVO } from "@/components/ui/stile-bottoni";
 import { GRUPPI_NAV, type VoceNav } from "./voci-navigazione";
 
 // A riposo: verde chiaro con bordo verde vivo. Pagina attiva: verde scuro pieno.
-const BASE =
-  "inline-flex h-11 shrink-0 items-center justify-center gap-1.5 whitespace-pre-line rounded-lg border-2 border-verde-vivo bg-verde-vivo/15 px-2.5 py-0.5 text-center text-sm font-semibold leading-tight text-primary transition-all hover:bg-verde-vivo/30";
-const ATTIVO = "!bg-primary !text-primary-foreground shadow-sm ring-2 ring-verde-vivo/40";
+const BASE = `inline-flex h-11 shrink-0 items-center justify-center gap-1.5 whitespace-pre-line px-2.5 py-0.5 text-center text-sm leading-tight ${STILE_BOTTONE}`;
+const ATTIVO = STILE_BOTTONE_ATTIVO;
 
 function VoceBarra({ voce }: { voce: VoceNav }) {
   const { to, label, descrizione, Icona, soloIcona, nuovaScheda } = voce;

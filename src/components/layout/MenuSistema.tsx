@@ -5,6 +5,7 @@
  * Revisioni:
  *   rev 1 — 07/11/2026 — Menu «Sistema» unico per tutte le pagine: impostazioni, backup, esportazione dati,
  *            stato della cartella locale e avviso dati ditta (prima ripetuti nelle singole testate).
+ *   rev 2 — 05/12/2026 09:15 — Stile del tasto dal centro unico stile-bottoni.
  *
  * Il pannello resta sempre montato e viene solo nascosto: le finestre aperte dai suoi bottoni
  * (impostazioni, ripristino, esportazione) mantengono così il loro stato anche dopo la chiusura del menu.
@@ -16,10 +17,10 @@ import { BackupBar } from "@/components/BackupBar";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { IndicatoreCartella } from "@/features/cartelle/IndicatoreCartella";
 import { AvvisoDatiDitta } from "@/features/ditta/AvvisoDatiDitta";
+import { STILE_BOTTONE, STILE_BOTTONE_ATTIVO } from "@/components/ui/stile-bottoni";
 import { DialogEsportaAttestati } from "@/features/esporta-attestati/DialogEsportaAttestati";
 
-const STILE_TASTO =
-  "inline-flex h-11 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border-2 border-verde-vivo bg-verde-vivo/15 px-2.5 py-0.5 text-sm font-semibold leading-tight text-primary transition-all hover:bg-verde-vivo/30";
+const STILE_TASTO = `inline-flex h-11 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap px-2.5 py-0.5 text-sm leading-tight ${STILE_BOTTONE}`;
 
 export function MenuSistema() {
   const [aperto, setAperto] = useState(false);
@@ -49,7 +50,7 @@ export function MenuSistema() {
             aria-label="Sistema"
             aria-expanded={aperto}
             onClick={() => setAperto((v) => !v)}
-            className={`${STILE_TASTO} ${aperto ? "!bg-primary !text-primary-foreground ring-2 ring-verde-vivo/40" : ""}`}
+            className={`${STILE_TASTO} ${aperto ? STILE_BOTTONE_ATTIVO : ""}`}
           >
             <Settings className="size-4" />
           </button>
