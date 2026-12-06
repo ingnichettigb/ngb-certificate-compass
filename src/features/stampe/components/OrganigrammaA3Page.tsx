@@ -4,7 +4,6 @@
  * Data creaz: 10/11/2026
  * Revisioni:
  *   rev 1 — 10/11/2026 16:10 — Tavola «Organigramma della sicurezza» in A3 orizzontale sul modello del Liceo.
- *   rev 7 — 13/11/2026 — Legenda «* da formare» a destra.
  *   rev 8 — 13/11/2026 — Stile verde per voci aggiuntive, campi azzurri e suggerimenti al passaggio del mouse.
  *   rev 9 — 13/11/2026 13:40 — Integrazione finestra di aggiunta voce (ruolo DB azzurro / nota marroncina) e griglia schede colorate.
  *   rev 10 — 13/11/2026 — Il ruolo creato nel DB si collega alla voce con una copia (la voce ricevuta non viene più modificata sul posto);
@@ -17,6 +16,7 @@
  *   rev 14 — 16/11/2026 — Voci azzurre collegate al ruolo DB: nominativi scelti tra i lavoratori (dipendenti_ruoli), in MAIUSCOLO e per sede;
  *            «Aggiungi» e «Togli» salvano subito. Le tre voci fisse (registro, DPI, SDS) si collegano ai loro ruoli.
  *   rev 15 — 05/12/2026 08:26 — Conferma data prima nomina alle nuove assegnazioni.
+ *   rev 16 — 06/12/2026 09:40 — Scelta preposti con stato condiviso.
  */
 import { impostaRuoloConConferma as impostaRuoloDipendente } from "@/features/nomine/conferma-nomina";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -38,7 +38,7 @@ import { costruisciRiquadriPdf, scaricaPdfOrganigrammaA3 } from "../esporta-orga
 import { PannelloVociOrganigramma } from "./PannelloVociOrganigramma";
 import { DialogAggiungiVoceOrganigramma } from "./DialogAggiungiVoceOrganigramma";
 import { DialogAssegnaRuoliSede } from "./DialogAssegnaRuoliSede";
-import { AREA_A3_MM, PX_PER_MM, STILE_A3, ATTIVO, TITOLO_VERDE, Suggerimento, SUGG_DITTA, SUGG_VOCE, annoScolastico, Riquadro, Figura } from "./elementi-organigramma-a3";
+import { AREA_A3_MM, PX_PER_MM, STILE_A3, TITOLO_VERDE, Suggerimento, SUGG_DITTA, SUGG_VOCE, annoScolastico, Riquadro, Figura } from "./elementi-organigramma-a3";
 import { squadreScoperte } from "../copertura-squadre";
 
 export function OrganigrammaA3Page() {
@@ -266,9 +266,8 @@ export function OrganigrammaA3Page() {
                   <Button
                     size="sm"
                     type="button"
-                    variant={modoPreposti === m ? "default" : "outline"}
+                    variant="selezione"
                     aria-pressed={modoPreposti === m}
-                    className={modoPreposti === m ? ATTIVO : ""}
                     onClick={() => setModoPreposti(m)}
                   >
                     {etichetta}

@@ -4,7 +4,9 @@
  * Data creazione: 2026-11-01
  * Revisioni:
  *   - Rev 1 (2026-11-01 21:40): Prima stesura barra filtri per macro-argomento corsi e selettore a 3 stati per lavoratori.
+ * rev 2 — 06/12/2026 09:40 — Bottoni e selezioni dal formato unico.
  */
+import { Button } from "@/components/ui/button";
 import { GRUPPI_ARGOMENTO } from "@/features/tipi-corso/tipi-raggruppamento";
 import { Users, UserCheck, UserX, Layers } from "lucide-react";
 
@@ -43,18 +45,16 @@ export function BarraFiltriGruppo({
           <Layers className="size-3.5" /> Corsi:
         </span>
 
-        <button
+        <Button
           type="button"
-          onClick={() => onSelezionaGruppo(null)}
-          className={`h-7 px-3 rounded-full text-xs font-semibold transition-all flex items-center gap-1.5 border ${
-            gruppoSelezionato === null
-              ? "bg-emerald-700 text-white border-emerald-800 shadow-sm"
-              : "bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 border-emerald-500/20 hover:bg-emerald-500/20"
-          }`}
+          aria-pressed={gruppoSelezionato === null}
+              onClick={() => onSelezionaGruppo(null)}
+          variant="selezione"
+              size="sm"
         >
           <span>Tutti</span>
           <span className="text-[10px] opacity-80 font-mono">({totaleCorsi})</span>
-        </button>
+        </Button>
 
         {GRUPPI_ARGOMENTO.map((g) => {
           const isAttivo = gruppoSelezionato === g.chiave;
@@ -62,19 +62,17 @@ export function BarraFiltriGruppo({
           if (numCorsi === 0) return null;
 
           return (
-            <button
+            <Button
               key={g.chiave}
               type="button"
+              aria-pressed={isAttivo}
               onClick={() => onSelezionaGruppo(isAttivo ? null : g.chiave)}
-              className={`h-7 px-3 rounded-full text-xs font-semibold transition-all flex items-center gap-1.5 border ${
-                isAttivo
-                  ? "bg-emerald-700 text-white border-emerald-800 shadow-sm ring-1 ring-emerald-500"
-                  : `${g.coloreSfondo} ${g.coloreTesto} border-border/50`
-              }`}
+              variant="selezione"
+              size="sm"
             >
               <span>{g.titolo}</span>
               <span className="text-[10px] opacity-80 font-mono">({numCorsi})</span>
-            </button>
+            </Button>
           );
         })}
       </div>
@@ -86,51 +84,45 @@ export function BarraFiltriGruppo({
             Filtra lavoratori per {gruppoAttivoInfo.titolo}:
           </span>
 
-          <div className="inline-flex rounded-lg border border-border bg-muted/40 p-0.5">
-            <button
+          <div className="flex flex-wrap gap-1.5">
+            <Button
               type="button"
+              aria-pressed={filtroStato === "tutti"}
               onClick={() => onChangeFiltroStato("tutti")}
-              className={`flex items-center gap-1 px-2.5 py-1 rounded-md font-medium transition-all ${
-                filtroStato === "tutti"
-                  ? "bg-emerald-600 text-white shadow-sm font-semibold"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
+              variant="selezione"
+              size="sm"
               title="Mostra tutti i lavoratori per assegnare nuovi ruoli"
             >
               <Users className="size-3.5" />
               <span>Tutti i lavoratori</span>
               <span className="text-[10px] opacity-80 font-mono ml-0.5">({conteggiLavoratori.tutti})</span>
-            </button>
+            </Button>
 
-            <button
+            <Button
               type="button"
+              aria-pressed={filtroStato === "solo_assegnati"}
               onClick={() => onChangeFiltroStato("solo_assegnati")}
-              className={`flex items-center gap-1 px-2.5 py-1 rounded-md font-medium transition-all ${
-                filtroStato === "solo_assegnati"
-                  ? "bg-emerald-700 text-white shadow-sm font-semibold"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
+              variant="selezione"
+              size="sm"
               title={`Mostra solo chi ha già un ruolo ${gruppoAttivoInfo.titolo} assegnato`}
             >
               <UserCheck className="size-3.5" />
               <span>Solo con {gruppoAttivoInfo.titolo}</span>
               <span className="text-[10px] opacity-80 font-mono ml-0.5">({conteggiLavoratori.assegnati})</span>
-            </button>
+            </Button>
 
-            <button
+            <Button
               type="button"
+              aria-pressed={filtroStato === "senza_incarico"}
               onClick={() => onChangeFiltroStato("senza_incarico")}
-              className={`flex items-center gap-1 px-2.5 py-1 rounded-md font-medium transition-all ${
-                filtroStato === "senza_incarico"
-                  ? "bg-amber-600 text-white shadow-sm font-semibold"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
+              variant="selezione"
+              size="sm"
               title={`Mostra solo chi non ha ruoli ${gruppoAttivoInfo.titolo}`}
             >
               <UserX className="size-3.5" />
               <span>Senza {gruppoAttivoInfo.titolo}</span>
               <span className="text-[10px] opacity-80 font-mono ml-0.5">({conteggiLavoratori.senza})</span>
-            </button>
+            </Button>
           </div>
         </div>
       )}

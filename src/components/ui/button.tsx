@@ -5,6 +5,7 @@
  * @revision 2026-10-28 20:15 - rev 3 - Centralizzazione stile globale pulsanti verdi con bordo brillante e rossi
  * @revision 2026-11-14 21:50 - rev 4 - Variante «selezione» per pulsanti-linguetta: attivo con aria-pressed/data-state=active
  * @revision 2026-12-05 09:15 - rev 5 - Varianti default/outline/secondary/selezione dal centro unico stile-bottoni (come barra superiore)
+ * @revision 2026-12-06 09:40 - rev 6 - Stati attivo/aperto dal centro unico per tutte le varianti verdi
  * @description Componente unificato per tutti i bottoni dell'applicazione.
  */
 
@@ -12,7 +13,7 @@ import * as React from "react";
 import { Slot } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
-import { STILE_BOTTONE } from "./stile-bottoni";
+import { STILE_BOTTONE, STILE_BOTTONE_STATO } from "./stile-bottoni";
 
 const buttonVariants = cva(
   "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-semibold cursor-pointer transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 disabled:pointer-events-none disabled:opacity-50 disabled:cursor-not-allowed [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
@@ -20,19 +21,19 @@ const buttonVariants = cva(
     variants: {
       variant: {
         // Variante standard VERDE: sfondo verdino, bordo verde elettrico evidente, hover verde marcato
-        default: STILE_BOTTONE,
+        default: `${STILE_BOTTONE} ${STILE_BOTTONE_STATO}`,
         
         // Variante ROSSA / DISTRUTTIVA: sfondo rosso tenue, bordo rosso vivo brillante, hover intenso
         destructive:
           "bg-red-50 text-red-950 border-2 border-red-500 shadow-sm hover:bg-red-100 hover:border-red-600 active:bg-red-200 active:border-red-700 focus-visible:ring-red-400 dark:bg-red-950/40 dark:text-red-100 dark:border-red-400",
         
         // Altre varianti collegate alla palette verde/neutra
-        outline: STILE_BOTTONE,
-        secondary: STILE_BOTTONE,
+        outline: `${STILE_BOTTONE} ${STILE_BOTTONE_STATO}`,
+        secondary: `${STILE_BOTTONE} ${STILE_BOTTONE_STATO}`,
         ghost:
           "hover:bg-emerald-50 hover:text-emerald-900",
         // Pulsante-linguetta (selettori di sezione/tabella): chiaro, da attivo verde pieno
-        selezione: `${STILE_BOTTONE} aria-pressed:bg-primary aria-pressed:text-primary-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground`,
+        selezione: `${STILE_BOTTONE} ${STILE_BOTTONE_STATO}`,
         link:
           "text-emerald-700 underline-offset-4 hover:underline font-medium",
       },

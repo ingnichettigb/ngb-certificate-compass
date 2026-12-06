@@ -11,7 +11,9 @@
  * - Rev 4: 2026-11-16 19:58 - Aggiunta corso con controllo dei corsi già in archivio.
  * - Rev 5: 2026-11-23 10:50 - Legenda «10. DL - Dir - ASPP - RSPP» prima di «11. Cantieri».
  * - Rev 6: 2026-11-23 11:10 - Badge trasformati in bottoni interattivi con pulsante «Tutti» e filtro esclusivo per argomento.
+ * rev 7 — 06/12/2026 09:40 — Bottoni e selezioni dal formato unico.
  */
+import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { ArrowDown, ArrowUp, ArrowUpDown, Loader2 } from "lucide-react";
 import {
@@ -139,7 +141,7 @@ export function TabellaTipiCorso() {
 
   const intest = (chiave: Chiave, testo: string, indice: number, cls = "") => (
     <TableHead className={`relative overflow-hidden ${cls}`}>
-      <button
+      <Button
         type="button"
         className="inline-flex max-w-full items-center gap-1 truncate font-medium hover:text-foreground"
         onClick={() =>
@@ -152,7 +154,7 @@ export function TabellaTipiCorso() {
         ) : (
           <ArrowUpDown className="size-3 opacity-40" />
         )}
-      </button>
+      </Button>
       {renderManiglia(indice)}
     </TableHead>
   );
@@ -164,36 +166,32 @@ export function TabellaTipiCorso() {
         <span className="font-medium text-muted-foreground">Argomenti:</span>
 
         {/* Pulsante «Tutti» */}
-        <button
+        <Button
           type="button"
+          aria-pressed={filtroArgomento === null}
           onClick={() => setFiltroArgomento(null)}
-          className={`cursor-pointer rounded border px-2 py-0.5 font-medium transition-all ${
-            filtroArgomento === null
-              ? "border-primary bg-primary/15 text-primary shadow-xs ring-1 ring-primary"
-              : "border-border/60 bg-muted/60 text-muted-foreground hover:bg-muted hover:text-foreground"
-          }`}
+          variant="selezione"
+              size="sm"
           title="Mostra tutti i tipi di corso"
         >
           Tutti
-        </button>
+        </Button>
 
         {/* Gruppi 1-9 */}
         {GRUPPI_ARGOMENTO.filter((g) => g.ordine < 10).map((g) => {
           const attivo = filtroArgomento === g.ordine;
           return (
-            <button
+            <Button
               key={g.chiave}
               type="button"
+              aria-pressed={attivo}
               onClick={() => toggleFiltro(g.ordine)}
-              className={`cursor-pointer rounded border px-2 py-0.5 font-medium transition-all ${g.coloreSfondo} ${g.coloreTesto} ${
-                attivo
-                  ? "border-current shadow-xs ring-2 ring-current/40 font-semibold"
-                  : "border-border/40 hover:opacity-90"
-              }`}
+              variant="selezione"
+              size="sm"
               title={`Filtra: ${g.ordine}. ${g.titolo} (clicca di nuovo per mostrare tutti)`}
             >
               {g.ordine}. {g.titolo}
-            </button>
+            </Button>
           );
         })}
 
@@ -201,18 +199,16 @@ export function TabellaTipiCorso() {
         {(() => {
           const attivo = filtroArgomento === 10;
           return (
-            <button
+            <Button
               type="button"
+              aria-pressed={attivo}
               onClick={() => toggleFiltro(10)}
-              className={`cursor-pointer rounded border px-2 py-0.5 font-medium transition-all ${GRUPPO_ASPP_RSPP_VISIVO.coloreSfondo} ${GRUPPO_ASPP_RSPP_VISIVO.coloreTesto} ${
-                attivo
-                  ? "border-current shadow-xs ring-2 ring-current/40 font-semibold"
-                  : "border-border/40 hover:opacity-90"
-              }`}
+              variant="selezione"
+              size="sm"
               title="Filtra: 10. DL - Dir - ASPP - RSPP (clicca di nuovo per mostrare tutti)"
             >
               {GRUPPO_ASPP_RSPP_VISIVO.titolo}
-            </button>
+            </Button>
           );
         })()}
 
@@ -220,30 +216,28 @@ export function TabellaTipiCorso() {
         {GRUPPI_ARGOMENTO.filter((g) => g.ordine > 10).map((g) => {
           const attivo = filtroArgomento === g.ordine;
           return (
-            <button
+            <Button
               key={g.chiave}
               type="button"
+              aria-pressed={attivo}
               onClick={() => toggleFiltro(g.ordine)}
-              className={`cursor-pointer rounded border px-2 py-0.5 font-medium transition-all ${g.coloreSfondo} ${g.coloreTesto} ${
-                attivo
-                  ? "border-current shadow-xs ring-2 ring-current/40 font-semibold"
-                  : "border-border/40 hover:opacity-90"
-              }`}
+              variant="selezione"
+              size="sm"
               title={`Filtra: ${g.ordine}. ${g.titolo} (clicca di nuovo per mostrare tutti)`}
             >
               {g.ordine}. {g.titolo}
-            </button>
+            </Button>
           );
         })}
 
         {modificate && (
-          <button
+          <Button
             type="button"
             onClick={ripristina}
-            className="ml-auto rounded border border-border px-2 py-0.5 text-muted-foreground hover:bg-muted hover:text-foreground"
+            size="sm" className="ml-auto"
           >
             Ripristina larghezze colonne
-          </button>
+          </Button>
         )}
       </div>
 

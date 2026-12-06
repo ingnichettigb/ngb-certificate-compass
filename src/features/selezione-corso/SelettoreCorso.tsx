@@ -7,10 +7,12 @@
  *                 tutti gli aggiornamenti. Le categorie e i corsi abilitati vengono dal database (categorie-corso.ts).
  *                 Usato da: Postazione operatore, «Aggiungi attestato PDF», «Modifica attestato».
  * Revisioni:
+ *   rev 2 — 06/12/2026 09:40 — Menù aperto e corso scelto con formato unico.
  *   rev 1 — 22/11/2026 — Prima versione.
  */
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Check, ChevronDown, Loader2 } from "lucide-react";
+import { STILE_BOTTONE, STILE_BOTTONE_STATO, STILE_VOCE_MENU } from "@/components/ui/stile-bottoni";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -114,11 +116,11 @@ export function SelettoreCorso<T extends CorsoSelezionabile>({
         role="option"
         aria-selected={attivo}
         onClick={() => scegli(c)}
-        className="flex w-full cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-accent focus-visible:bg-accent focus-visible:outline-none aria-selected:bg-emerald-50 dark:aria-selected:bg-emerald-950/40"
+        className={`flex w-full cursor-pointer items-center gap-2 px-2 py-1.5 text-left text-sm focus-visible:outline-none ${STILE_VOCE_MENU}`}
       >
-        <span className="shrink-0 font-mono text-xs text-primary">{c.codice ?? "—"}</span>
+        <span className="shrink-0 font-mono text-xs text-inherit">{c.codice ?? "—"}</span>
         <span className="min-w-0 flex-1">{c.nome_corso}</span>
-        <span className="shrink-0 text-xs text-muted-foreground">
+        <span className="shrink-0 text-xs opacity-80">
           ({c.ore_minime_legge ?? "?"} ore)
         </span>
         {marca && (
@@ -126,7 +128,7 @@ export function SelettoreCorso<T extends CorsoSelezionabile>({
             {marca.testo}
           </span>
         )}
-        {attivo && <Check className="size-4 shrink-0 text-emerald-600" />}
+        {attivo && <Check className="size-4 shrink-0" />}
       </button>
     );
   };
@@ -146,7 +148,7 @@ export function SelettoreCorso<T extends CorsoSelezionabile>({
     testoCampo = (
       <span className="flex min-w-0 items-center gap-2">
         {scelto.codice && (
-          <span className="shrink-0 font-mono text-xs text-primary">{scelto.codice}</span>
+          <span className="shrink-0 font-mono text-xs text-inherit">{scelto.codice}</span>
         )}
         <span className="truncate">{scelto.nome_corso}</span>
       </span>
@@ -165,7 +167,7 @@ export function SelettoreCorso<T extends CorsoSelezionabile>({
           type="button"
           role="combobox"
           aria-expanded={aperto}
-          className="flex h-9 w-full items-center justify-between gap-2 rounded-md border border-input bg-transparent px-3 py-2 text-left text-sm shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className={`flex h-9 w-full items-center justify-between gap-2 px-3 py-2 text-left text-sm focus-visible:outline-none focus-visible:ring-2 ${STILE_BOTTONE} ${STILE_BOTTONE_STATO}`}
         >
           {testoCampo}
           <ChevronDown className="size-4 shrink-0 opacity-50" />

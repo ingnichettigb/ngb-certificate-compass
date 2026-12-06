@@ -3,6 +3,7 @@
  * Percorso:  src/features/stampe/components/StampaSelezionePage.tsx
  * Data creaz: 23/11/2026
  * Revisioni:
+ *   rev 6 — 06/12/2026 09:45 — Filtri estratti con formato comune per mantenere la pagina modulare.
  *   rev 1 — 23/11/2026 10:30 — Pagina «Stampa selezione»: scelta di uno o più lavoratori (filtri Tutti / In forza / Nuovi arrivati / Cessati,
  *            ricerca, seleziona visibili / nessuno), poi lo stesso fascicolo della Stampa globale ma solo per quelli scelti:
  *            copertina con l'elenco dei nomi, schede e PDF degli attestati, indice finale. Niente organigramma A3.
@@ -23,6 +24,7 @@ import { Link } from "@tanstack/react-router";
 import { ArrowLeft, Calculator, FileDown, Square } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { FILTRI, FiltriStampaSelezione } from "./FiltriStampaSelezione";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { getAttestati, getDipendenti } from "@/lib/api";
@@ -34,7 +36,7 @@ import {
   type RuoloSicurezza,
 } from "@/lib/api/ruoli";
 import { CHIAVE_DITTA, getDitta } from "@/lib/api/ditta";
-import { filtraPerStato, isCessato, type FiltroStato } from "@/features/contratti/contratto";
+import { filtraPerStato, type FiltroStato } from "@/features/contratti/contratto";
 import {
   GRUPPI_ARGOMENTO,
   GRUPPO_ASPP_RSPP_VISIVO,
@@ -56,16 +58,9 @@ import {
   ordinaLavoratori,
 } from "../globale/piano-blocchi";
 import type { Problema } from "../globale/pagine-fisse";
-import { dataIt } from "../stampa-formati";
 
 const mb = (b: number) => `${byteInMb(b).toFixed(1)} MB`;
 
-const FILTRI: { id: FiltroStato; label: string }[] = [
-  { id: "tutti", label: "Tutti" },
-  { id: "in_forza", label: "In forza" },
-  { id: "nuovi_arrivati", label: "Nuovi arrivati" },
-  { id: "cessati", label: "Cessati" },
-];
 
 function scarica(bytes: Uint8Array, nome: string) {
   const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: "application/pdf" }));
@@ -365,205 +360,16 @@ export function StampaSelezionePage() {
           scelto il fascicolo si divide in più file; un lavoratore non viene mai spezzato.
         </p>
 
-        {/* Barra di selezione per argomenti con colori e i 2 bottoni mutuamente esclusivi */}
-        <section className="space-y-3 rounded-lg border border-border bg-card p-4">
-          <div className="flex flex-wrap items-center gap-1.5 text-xs">
-            <span className="font-medium text-muted-foreground">Argomenti:</span>
-
-            {/* Pulsante «Tutti» */}
-            <button
-              type="button"
-              onClick={() => applicaArgomento(null)}
-              className={`cursor-pointer rounded border px-2 py-0.5 font-medium transition-all ${
-                filtroArgomento === null
-                  ? "border-primary bg-primary/15 text-primary shadow-xs ring-1 ring-primary"
-                  : "border-border/60 bg-muted/60 text-muted-foreground hover:bg-muted hover:text-foreground"
-              }`}
-              title="Mostra tutti i lavoratori"
-            >
-              Tutti
-            </button>
-
-            {/* Gruppi 1-9 */}
-            {GRUPPI_ARGOMENTO.filter((g) => g.ordine < 10).map((g) => {
-              const attivo = filtroArgomento === g.ordine;
-              return (
-                <button
-                  key={g.chiave}
-                  type="button"
-                  onClick={() => applicaArgomento(g.ordine)}
-                  className={`cursor-pointer rounded border px-2 py-0.5 font-medium transition-all ${g.coloreSfondo} ${g.coloreTesto} ${
-                    attivo
-                      ? "border-current shadow-xs ring-2 ring-current/40 font-semibold"
-                      : "border-border/40 hover:opacity-90"
-                  }`}
-                  title={`Seleziona addetti e corsi del tema: ${g.ordine}. ${g.titolo}`}
-                >
-                  {g.ordine}. {g.titolo}
-                </button>
-              );
-            })}
-
-            {/* Gruppo 10. DL - Dir - ASPP - RSPP */}
-            {(() => {
-              const attivo = filtroArgomento === 10;
-              return (
-                <button
-                  type="button"
-                  onClick={() => applicaArgomento(10)}
-                  className={`cursor-pointer rounded border px-2 py-0.5 font-medium transition-all ${GRUPPO_ASPP_RSPP_VISIVO.coloreSfondo} ${GRUPPO_ASPP_RSPP_VISIVO.coloreTesto} ${
-                    attivo
-                      ? "border-current shadow-xs ring-2 ring-current/40 font-semibold"
-                      : "border-border/40 hover:opacity-90"
-                  }`}
-                  title="Seleziona lavoratori DL, Dirigente, ASPP, RSPP"
-                >
-                  {GRUPPO_ASPP_RSPP_VISIVO.titolo}
-                </button>
-              );
-            })()}
-
-            {/* Gruppo 11. Cantieri */}
-            {GRUPPI_ARGOMENTO.filter((g) => g.ordine > 10).map((g) => {
-              const attivo = filtroArgomento === g.ordine;
-              return (
-                <button
-                  key={g.chiave}
-                  type="button"
-                  onClick={() => applicaArgomento(g.ordine)}
-                  className={`cursor-pointer rounded border px-2 py-0.5 font-medium transition-all ${g.coloreSfondo} ${g.coloreTesto} ${
-                    attivo
-                      ? "border-current shadow-xs ring-2 ring-current/40 font-semibold"
-                      : "border-border/40 hover:opacity-90"
-                  }`}
-                  title={`Seleziona addetti e corsi del tema: ${g.ordine}. ${g.titolo}`}
-                >
-                  {g.ordine}. {g.titolo}
-                </button>
-              );
-            })}
-          </div>
-
-          {/* I due bottoni mutuamente esclusivi: Tutto vs Solo argomento */}
-          <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-border/60">
-            <span className="text-xs font-medium text-muted-foreground">Fascicolo PDF:</span>
-            <div className="inline-flex rounded-md border border-border bg-background p-0.5 shadow-xs">
-              <button
-                type="button"
-                onClick={() => {
-                  setModalitaCorsi("tutto");
-                  setPiano(null);
-                }}
-                className={`rounded px-3 py-1 text-xs font-medium transition-colors ${
-                  modalitaCorsi === "tutto"
-                    ? "bg-primary text-primary-foreground shadow-xs font-semibold"
-                    : "text-muted-foreground hover:text-foreground"
-                }`}
-                title="Include tutti i corsi svolti e allega tutte le copie PDF dei certificati"
-              >
-                Tutti i corsi (scheda completa + tutte le copie PDF)
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setModalitaCorsi("solo_argomento");
-                  setPiano(null);
-                }}
-                disabled={filtroArgomento === null}
-                className={`rounded px-3 py-1 text-xs font-medium transition-colors ${
-                  modalitaCorsi === "solo_argomento"
-                    ? "bg-primary text-primary-foreground shadow-xs font-semibold"
-                    : "text-muted-foreground hover:text-foreground disabled:opacity-40 disabled:cursor-not-allowed"
-                }`}
-                title={
-                  filtroArgomento === null
-                    ? "Seleziona prima un argomento per limitare la stampa a quel tema"
-                    : `Filtra scheda e copie PDF solo per ${titoloArgomentoAttivo}`
-                }
-              >
-                Solo argomento (scheda e copie PDF solo di questo tema)
-              </button>
-            </div>
-          </div>
-        </section>
-
-        <section className="space-y-3 rounded-lg border border-border bg-card p-4">
-          <div className="flex flex-wrap gap-1.5">
-            {FILTRI.map(({ id, label }) => {
-              const attivo = filtro === id;
-              return (
-                <Button
-                  key={id}
-                  type="button"
-                  size="sm"
-                  aria-pressed={attivo}
-                  onClick={() => setFiltro(id)}
-                  className={attivo ? "bg-emerald-600 text-white border-emerald-700 shadow-md" : ""}
-                >
-                  {label} ({conteggi[id] ?? 0})
-                </Button>
-              );
-            })}
-          </div>
-          <div className="flex flex-wrap items-center gap-3">
-            <Input
-              className="max-w-xs"
-              placeholder="Cerca per cognome o nome"
-              value={ricerca}
-              onChange={(e) => setRicerca(e.target.value)}
-              aria-label="Cerca lavoratore"
-            />
-            <Button type="button" size="sm" variant="outline" onClick={selezionaVisibili}>
-              Seleziona tutti quelli mostrati
-            </Button>
-            <Button type="button" size="sm" variant="outline" onClick={deselezionaVisibili}>
-              Deseleziona quelli mostrati
-            </Button>
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              onClick={() => cambiaScelti(new Set())}
-              disabled={scelti.size === 0}
-            >
-              Nessuno
-            </Button>
-            <span className="text-sm font-medium" role="status">
-              {scelti.size} {scelti.size === 1 ? "scelto" : "scelti"}
-            </span>
-          </div>
-          <div className="max-h-[420px] overflow-y-auto rounded-lg border border-border">
-            {caricamento ? (
-              <p className="p-3 text-sm text-muted-foreground">Carico i lavoratori…</p>
-            ) : visibili.length === 0 ? (
-              <p className="p-3 text-sm text-muted-foreground">
-                Nessun lavoratore con questo filtro.
-              </p>
-            ) : (
-              <ul className="divide-y divide-border">
-                {visibili.map((d) => (
-                  <li key={d.id}>
-                    <label className="flex cursor-pointer items-center gap-3 px-3 py-2 text-sm hover:bg-muted">
-                      <input
-                        type="checkbox"
-                        checked={scelti.has(d.id)}
-                        onChange={() => alterna(d.id)}
-                      />
-                      <span className="font-medium">
-                        {d.cognome} {d.nome}
-                      </span>
-                      {isCessato(d) && (
-                        <span className="text-xs text-muted-foreground">
-                          Cessato{d.data_cessazione ? ` il ${dataIt(d.data_cessazione)}` : ""}
-                        </span>
-                      )}
-                    </label>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        </section>
+        <FiltriStampaSelezione
+          filtroArgomento={filtroArgomento} applicaArgomento={applicaArgomento}
+          modalitaCorsi={modalitaCorsi} cambiaModalitaCorsi={(modo) => { setModalitaCorsi(modo); setPiano(null); }}
+          titoloArgomentoAttivo={titoloArgomentoAttivo}
+          filtro={filtro} setFiltro={setFiltro} conteggi={conteggi}
+          ricerca={ricerca} setRicerca={setRicerca}
+          selezionaVisibili={selezionaVisibili} deselezionaVisibili={deselezionaVisibili}
+          azzeraScelti={() => cambiaScelti(new Set())} scelti={scelti}
+          caricamento={caricamento} visibili={visibili} alterna={alterna}
+        />
 
         <section className="grid gap-4 rounded-lg border border-border bg-card p-4 sm:grid-cols-2">
           <label className="space-y-1 text-sm">

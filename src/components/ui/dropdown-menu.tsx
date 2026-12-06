@@ -2,6 +2,7 @@
  * File:      dropdown-menu.tsx
  * Percorso:  src/components/ui/dropdown-menu.tsx
  * Revisioni:
+ *   rev 3 — 06/12/2026 09:40 — Voci selezionate e sottomenù aperti dal formato comune.
  *   rev 1 — componente DropdownMenu standard Radix UI (shadcn).
  *   rev 2 — 15/11/2026 11:20 — z-index di DropdownMenuContent e DropdownMenuSubContent portato a z-[200], come SelectContent,
  *            per sovrapporsi alle Impostazioni generali (z-[100]) e ai dialoghi (z-[150]): prima il menu «Esporta» si apriva dietro la pagina.
@@ -13,6 +14,7 @@ import * as DropdownMenuPrimitive from "@radix-ui/react-dropdown-menu";
 import { Check, ChevronRight, Circle } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { STILE_VOCE_MENU } from "./stile-bottoni";
 
 const DropdownMenu = DropdownMenuPrimitive.Root;
 
@@ -35,7 +37,8 @@ const DropdownMenuSubTrigger = React.forwardRef<
   <DropdownMenuPrimitive.SubTrigger
     ref={ref}
     className={cn(
-      "flex cursor-default select-none items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-none focus:bg-accent data-[state=open]:bg-accent [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+      "flex cursor-default select-none items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-none [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+      STILE_VOCE_MENU,
       inset && "pl-8",
       className,
     )}
@@ -90,7 +93,8 @@ const DropdownMenuItem = React.forwardRef<
   <DropdownMenuPrimitive.Item
     ref={ref}
     className={cn(
-      "relative flex cursor-default select-none items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-none transition-colors focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50 [&>svg]:size-4 [&>svg]:shrink-0",
+      "relative flex cursor-default select-none items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-none transition-colors data-[disabled]:pointer-events-none data-[disabled]:opacity-50 [&>svg]:size-4 [&>svg]:shrink-0",
+      STILE_VOCE_MENU,
       inset && "pl-8",
       className,
     )}
@@ -106,7 +110,8 @@ const DropdownMenuCheckboxItem = React.forwardRef<
   <DropdownMenuPrimitive.CheckboxItem
     ref={ref}
     className={cn(
-      "relative flex cursor-default select-none items-center rounded-sm py-1.5 pl-8 pr-2 text-sm outline-none transition-colors focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+      "relative flex cursor-default select-none items-center rounded-sm py-1.5 pl-8 pr-2 text-sm outline-none transition-colors data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+      STILE_VOCE_MENU,
       className,
     )}
     {...props}
@@ -128,7 +133,8 @@ const DropdownMenuRadioItem = React.forwardRef<
   <DropdownMenuPrimitive.RadioItem
     ref={ref}
     className={cn(
-      "relative flex cursor-default select-none items-center rounded-sm py-1.5 pl-8 pr-2 text-sm outline-none transition-colors focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+      "relative flex cursor-default select-none items-center rounded-sm py-1.5 pl-8 pr-2 text-sm outline-none transition-colors data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+      STILE_VOCE_MENU,
       className,
     )}
     {...props}

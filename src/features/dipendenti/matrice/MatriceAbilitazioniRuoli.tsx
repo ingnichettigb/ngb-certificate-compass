@@ -4,12 +4,6 @@
  * Data creazione: 2026-10-28
  * Revisioni:
  *   - Rev 1 (2026-10-28 20:35): Prima stesura matrice di sicurezza.
- *   - Rev 2 (2026-10-28 20:50): Ordinamento clic crescente/decrescente ed export CSV.
- *   - Rev 3 (2026-10-28 21:05): Tabella fixed con colgroup e logica fabbisogno formativo.
- *   - Rev 4 (2026-10-28 21:15): Colonne dinamiche lette dal DB (tipi_corso), wrap a capo del testo.
- *   - Rev 5 (2026-10-30 20:25): Dicitura completa Funzione / Reparto (Docente - [Classe] - [Materia]).
- *   - Rev 6 (2026-10-30 20:28): Ripristino compilazione con impostaRuoloDipendente.
- *   - Rev 7 (2026-11-01 21:40): Filtro pillole per macro-gruppo corso e selettore a 3 stati lavoratori.
  *   - Rev 8 (2026-11-01 21:55): Navigazione alfabetica rapida: salto da tastiera e barre alfabetiche.
  *   - Rev 9 (2026-11-02 10:25): Assegnazione ruoli da matrice: risoluzione automatica ruolo-corso con mappatura-ruoli-corsi.
  *   - Rev 10 (2026-11-02 10:48): Passaggio dipendenti={listaElaborata} alle barre alfabetiche per conteggio e protezione runtime.
@@ -19,9 +13,11 @@
  *   - Rev 13 (2026-11-22): Passa alla riga motivoInAttesa: casella grigia per le attrezzature di chi non ha completato la formazione Lavoratore.
  *   - Rev 14 (2026-11-28 10:30): Carica il catalogo delle classi di concorso (dicitura codice — denominazione).
  *   - Rev 15 (2026-12-02 10:30): Spunta «Includi cessati / non in servizio» (spenta di default).
+ *   - Rev 16 (2026-12-06 09:40): Filtro cessati con formato condiviso.
  */
 import { useCatalogoClassi } from "@/features/insegnamento/classi-concorso";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { STILE_FILTRO_SPUNTA } from "@/components/ui/stile-bottoni";
 import { Checkbox } from "@/components/ui/checkbox";
 import { createPortal } from "react-dom";
 import { assegnaGruppoArgomento } from "@/features/tipi-corso/tipi-raggruppamento";
@@ -252,7 +248,7 @@ export function MatriceAbilitazioniRuoli({ open, onClose }: Props) {
       <div className="flex shrink-0 items-center border-b border-border bg-surface/80 px-6 py-1.5">
         <label
           data-aiuto="Di default si vedono solo i lavoratori in servizio; spunta per vedere anche i cessati"
-          className="flex cursor-pointer select-none items-center gap-2 rounded-md border border-border bg-muted/40 px-3 py-1 text-xs font-medium text-foreground hover:bg-muted/70"
+          className={`flex cursor-pointer select-none items-center gap-2 px-3 py-1 text-xs ${STILE_FILTRO_SPUNTA}`}
         >
           <Checkbox checked={includiCessati} onCheckedChange={(v) => setIncludiCessati(Boolean(v))} />
           <span>Includi cessati / non in servizio</span>

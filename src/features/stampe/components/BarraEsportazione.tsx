@@ -3,6 +3,7 @@
  * Percorso:  src/features/stampe/components/BarraEsportazione.tsx
  * Data creaz: 03/11/2026
  * Revisioni:
+ *   rev 6 — 06/12/2026 09:40 — Univoco usa lo stato selezionato condiviso.
  *   rev 1 — 03/11/2026 20:50 — Pulsanti CSV, Excel, Stampa/PDF in alto a destra e ripristino colonne tolte.
  *   rev 2 — 06/11/2026 — Pulsante «Univoco» (un lavoratore per riga) e suggerimento sull'ordinamento delle colonne.
  *   rev 3 — 07/11/2026 — «Ripristina colonne» conta anche colonne aggiunte e larghezze; suggerimento su trascinamento, doppio clic e «+».
@@ -73,7 +74,7 @@ export function BarraEsportazione({
             size="sm"
             type="button"
             className="h-8 px-2.5 text-xs"
-            variant={univoco ? "default" : "outline"}
+            variant="selezione"
             aria-pressed={univoco}
             disabled={univocoNonApplicabile}
             onClick={onUnivoco}

@@ -18,4 +18,6 @@
 - Store the normalized PNG logo on the Ditta record and use shared identity helpers and its query key for screens and PDFs — why: saved changes and removal propagate without expiring URLs or public storage.
 - Tooltip informativi: un solo fumetto globale (`src/components/ui/aiuto-automatico.tsx`, testi in `aiuto-testi.ts`) letto da data-aiuto/title/aria-label/placeholder; per testi specifici aggiungere `data-aiuto` sull elemento — why: comportamento omogeneo e sempre dentro lo schermo.
 - Scadenze period filter = cumulative checkboxes (`PeriodoScadenza`, `selezione-periodo.ts`, `SelettorePeriodo.tsx`), progressive thresholds (1 anno ⊃ 90 ⊃ 60 gg); reuse it on every screen that filters by expiry — why: one consistent, combinable filter across the app.
-- Formato bottoni: un solo centro, `src/components/ui/stile-bottoni.ts` (usato da Button, SelectTrigger, barra superiore, pillole-filtro); non definire stili di bottone locali — why: tutti i bottoni identici alla barra superiore.
+- Button/menu resting, active, open and checkbox-filter styles use one source, `src/components/ui/stile-bottoni.ts` (usato da Button, SelectTrigger, barra superiore, pillole-filtro); non definire stili di bottone locali — why: all menu states match the top navigation without local palettes.
+
+- Keep print-selection filter presentation in FiltriStampaSelezione; the page owns existing selection state — why: preserve behavior while keeping both modules small.

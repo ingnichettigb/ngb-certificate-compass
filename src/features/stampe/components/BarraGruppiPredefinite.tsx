@@ -5,7 +5,9 @@
  * Revisioni:
  *   rev 2 — 09/11/2026 20:00 — Etichette facoltative («Squadra» / «Tutte le squadre») per l'Organigramma.
  *   rev 1 — 08/11/2026 14:40 — Barra orizzontale a pillole: «Tutti i gruppi» o selezione rapida di un gruppo (Preposti, Antincendio, Primo soccorso, Defibrillatore, Evacuazione, Privacy, Sicurezza lavoratori), con stile verde brand.
+ * rev 3 — 06/12/2026 09:40 — Bottoni e selezioni dal formato unico.
  */
+import { Button } from "@/components/ui/button";
 import { Layers } from "lucide-react";
 import type { InfoGruppo } from "../stampa-gruppi";
 
@@ -18,11 +20,6 @@ type Props = {
   etichetta?: string;
   etichettaTutti?: string;
 };
-
-const STILE_PILLOLA_ATTIVA =
-  "bg-emerald-700 text-white border-emerald-800 shadow-sm ring-1 ring-emerald-500 font-semibold";
-const STILE_PILLOLA_RIPOSO =
-  "border-emerald-600/40 bg-emerald-500/15 text-emerald-900 dark:text-emerald-200 hover:bg-emerald-600 hover:text-white hover:border-emerald-700 hover:shadow-sm";
 
 export function BarraGruppiPredefinite({
   gruppi,
@@ -41,32 +38,32 @@ export function BarraGruppiPredefinite({
       </span>
 
       {/* Pillola Tutti */}
-      <button
+      <Button
         type="button"
+        aria-pressed={gruppoScelto === null}
         onClick={() => onSeleziona(null)}
-        className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs transition-colors ${
-          gruppoScelto === null ? STILE_PILLOLA_ATTIVA : STILE_PILLOLA_RIPOSO
-        }`}
+        variant="selezione"
+        size="sm"
       >
         <span>{etichettaTutti}</span>
         <span className="opacity-80">({totaleLavoratori})</span>
-      </button>
+      </Button>
 
       {/* Pillole per singolo gruppo */}
       {gruppi.map((g) => {
         const selezionata = gruppoScelto === g.nome;
         return (
-          <button
+          <Button
             key={g.nome}
             type="button"
+            aria-pressed={selezionata}
             onClick={() => onSeleziona(selezionata ? null : g.nome)}
-            className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs transition-colors ${
-              selezionata ? STILE_PILLOLA_ATTIVA : STILE_PILLOLA_RIPOSO
-            }`}
+            variant="selezione"
+        size="sm"
           >
             <span>{g.nome}</span>
             <span className="opacity-80">({g.conteggio})</span>
-          </button>
+          </Button>
         );
       })}
     </div>

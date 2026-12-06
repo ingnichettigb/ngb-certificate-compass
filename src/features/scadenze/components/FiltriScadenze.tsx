@@ -4,6 +4,7 @@
  * Revisione: 6 — 04/12/2026 20:35
  * Menù a tendina per periodo, reparto, ruolo e corso (in quest'ordine), ricerca per testo e spunta incarichi.
  * Revisioni:
+ * - Rev 8 (06/12/2026 09:40): Spunte attive in verde pieno dal formato unico.
  * - Rev 2 (2026-11-06 18:30): Aggiunta spunta «Solo incarichi attualmente assegnati» (attiva di default).
  * - Rev 3 (28/11/2026 09:11): Ordine dei filtri Periodo → Reparto → Ruolo → Corso; nuovo menù «Ruolo» (un solo ruolo);
  *   opzioni «Scaduti o in scadenza»; con un ruolo scelto la spunta incarichi è sempre attiva (e bloccata);
@@ -24,7 +25,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { STILE_BOTTONE } from "@/components/ui/stile-bottoni";
+import { STILE_FILTRO_SPUNTA } from "@/components/ui/stile-bottoni";
 import { TUTTI, type PeriodoScadenza } from "../types";
 
 export function FiltriScadenze({
@@ -131,22 +132,22 @@ export function FiltriScadenze({
     {/* Filtro incarichi attualmente assegnati */}
     <label
       data-aiuto={ruoloSelezionato !== TUTTI ? "Con un ruolo scelto si vedono solo le persone a cui l'incarico è realmente assegnato" : undefined}
-      className={`flex h-9 cursor-pointer select-none items-center gap-2 px-3 text-sm ${STILE_BOTTONE}`}>
+      className={`flex h-9 cursor-pointer select-none items-center gap-2 px-3 text-sm ${STILE_FILTRO_SPUNTA}`}>
       <Checkbox
         checked={soloIncarichiAssegnati || ruoloSelezionato !== TUTTI}
         disabled={ruoloSelezionato !== TUTTI}
         onCheckedChange={(v) => setSoloIncarichiAssegnati(Boolean(v))}
       />
-      <ShieldCheck className="size-4 text-primary" />
+      <ShieldCheck className="size-4" />
       <span>Solo incarichi attualmente assegnati</span>
     </label>
 
     {/* Lavoratori cessati: esclusi di default */}
     <label
       data-aiuto="Di default si vedono solo i lavoratori in servizio; spunta per vedere anche i cessati"
-      className={`flex h-9 cursor-pointer select-none items-center gap-2 px-3 text-sm ${STILE_BOTTONE}`}>
+      className={`flex h-9 cursor-pointer select-none items-center gap-2 px-3 text-sm ${STILE_FILTRO_SPUNTA}`}>
       <Checkbox checked={includiCessati} onCheckedChange={(v) => setIncludiCessati(Boolean(v))} />
-      <Archive className="size-4 text-primary" />
+      <Archive className="size-4" />
       <span>Includi cessati / non in servizio</span>
     </label>
   </div>

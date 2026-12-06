@@ -3,6 +3,7 @@
  * Percorso:  src/components/ui/select.tsx
  * Data creaz: 20/09/2026
  * Revisioni:
+ *   rev 4 — 06/12/2026 09:40 — Menù aperto e voce selezionata con colori condivisi.
  *   rev 1 — 20/09/2026 10:00 — Componente Select standard Radix UI.
  *   rev 2 — 04/11/2026 08:00 — z-index di SelectContent portato a z-[200] per sovrapporsi
  *            correttamente ai dialoghi modali (z-[150]) e consentire la selezione delle opzioni.
@@ -15,7 +16,7 @@ import * as SelectPrimitive from "@radix-ui/react-select";
 import { Check, ChevronDown, ChevronUp } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { STILE_BOTTONE } from "./stile-bottoni";
+import { STILE_BOTTONE, STILE_BOTTONE_STATO, STILE_VOCE_MENU } from "./stile-bottoni";
 
 const Select = SelectPrimitive.Root;
 
@@ -32,6 +33,7 @@ const SelectTrigger = React.forwardRef<
     className={cn(
       "flex h-9 w-full items-center justify-between whitespace-nowrap px-3 py-2 text-sm cursor-pointer data-[placeholder]:text-primary focus:outline-hidden focus:ring-2 disabled:cursor-not-allowed disabled:opacity-50 [&>span]:line-clamp-1",
       STILE_BOTTONE,
+      STILE_BOTTONE_STATO,
       className,
     )}
     {...props}
@@ -123,7 +125,8 @@ const SelectItem = React.forwardRef<
   <SelectPrimitive.Item
     ref={ref}
     className={cn(
-      "relative flex w-full cursor-default select-none items-center rounded-sm py-1.5 pl-2 pr-8 text-sm outline-none focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+      "relative flex w-full cursor-default select-none items-center rounded-sm py-1.5 pl-2 pr-8 text-sm outline-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+      STILE_VOCE_MENU,
       className,
     )}
     {...props}

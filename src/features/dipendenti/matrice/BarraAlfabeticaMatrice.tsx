@@ -9,7 +9,9 @@
  *     (parola riservata) in "lettera" in entrambe le barre.
  *   - Rev 3 (2026-11-02 10:45): Protezione runtime: dipendenti reso opzionale con fallback su letterePresenti
  *     (Set), prevenendo crash TypeError se passato uno o l'altro.
+ * rev 4 — 06/12/2026 09:40 — Bottoni e selezioni dal formato unico.
  */
+import { Button } from "@/components/ui/button";
 import { useMemo } from "react";
 import type { Dipendente } from "@/lib/api";
 
@@ -74,7 +76,7 @@ export function BarraAlfabeticaOrizzontale({
           const isSelezionata = letteraAttiva === lettera;
 
           return (
-            <button
+            <Button
               key={lettera}
               type="button"
               disabled={!presente}
@@ -84,16 +86,13 @@ export function BarraAlfabeticaOrizzontale({
                   ? `${lettera}: ${n > 1 ? `${n} lavoratori` : `${n} lavoratore`}`
                   : `Nessun lavoratore con la ${lettera}`
               }
-              className={`min-w-6 h-6 px-1 rounded text-[11px] font-bold transition-all border flex items-center justify-center ${
-                !presente
-                  ? "opacity-30 border-transparent text-muted-foreground/60 cursor-not-allowed"
-                  : isSelezionata
-                    ? "bg-emerald-600 text-white border-emerald-700 shadow-sm ring-2 ring-emerald-500/40"
-                    : "border-emerald-600/40 bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-600 hover:text-white hover:border-emerald-700 hover:shadow-sm"
-              }`}
+              variant="selezione"
+              size="sm"
+              aria-pressed={isSelezionata}
+              className="min-w-6 h-6 px-1 text-[11px]"
             >
               {lettera}
-            </button>
+            </Button>
           );
         })}
       </div>
@@ -124,7 +123,7 @@ export function BarraAlfabeticaVerticale({
         const isSelezionata = letteraAttiva === lettera;
 
         return (
-          <button
+          <Button
             key={lettera}
             type="button"
             disabled={!presente}
@@ -134,16 +133,13 @@ export function BarraAlfabeticaVerticale({
                 ? `${lettera}: ${n > 1 ? `${n} lavoratori` : `${n} lavoratore`}`
                 : `Nessuno con la ${lettera}`
             }
-            className={`size-5 rounded text-[10px] font-bold transition-all flex items-center justify-center ${
-              !presente
-                ? "opacity-25 text-muted-foreground/50 cursor-not-allowed"
-                : isSelezionata
-                  ? "bg-emerald-600 text-white shadow-xs scale-110"
-                  : "text-emerald-700 dark:text-emerald-300 hover:bg-emerald-600 hover:text-white"
-            }`}
+            variant="selezione"
+            size="sm"
+            aria-pressed={isSelezionata}
+            className="size-5 p-0 text-[10px]"
           >
             {lettera}
-          </button>
+          </Button>
         );
       })}
     </aside>

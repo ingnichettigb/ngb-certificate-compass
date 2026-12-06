@@ -3,6 +3,7 @@
  * Percorso:  src/features/stampe/components/FiltriStampa.tsx
  * Data creaz: 02/11/2026
  * Revisioni:
+ *   rev 9 — 06/12/2026 09:40 — Selezioni e tendine dal formato unico.
  *   rev 1 — 02/11/2026 11:10 — Pannello scelta modello e filtri di stampa.
  *   rev 2 — 03/11/2026 20:50 — Filtri dinamici ruolo/categoria/materia, scadenza 9 mesi; stampa spostata in alto a destra.
  *   rev 3 — 05/11/2026 18:30 — Pulsante «Nuovi arrivati dell'anno» sopra i tipi di documento, con scelta anno scolastico/solare.
@@ -16,6 +17,7 @@
  */
 import { etichettaClasse } from "@/features/insegnamento/classi-concorso";
 import { Checkbox } from "@/components/ui/checkbox";
+import { STILE_BOTTONE } from "@/components/ui/stile-bottoni";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import type { Dipendente } from "@/lib/api";
@@ -38,10 +40,7 @@ type Props = {
   infoArrivi: { inizio: string | null; senzaData: number };
 };
 
-const sel = "w-full rounded-md border border-input bg-background px-2 py-1.5 text-sm";
-
-/** Pulsante a scelta: quando è attivo diventa verde scuro con testo bianco. */
-const ATTIVO = "border-emerald-950 bg-emerald-800 text-white shadow-md hover:border-emerald-950 hover:bg-emerald-900 hover:text-white active:bg-emerald-950 dark:bg-emerald-700";
+const sel = `w-full px-2 py-1.5 text-sm ${STILE_BOTTONE}`;
 
 /** Fumetto esplicativo al passaggio del mouse. */
 function Suggerimento({ testo, children }: { testo: string; children: React.ReactNode }) {
@@ -58,9 +57,9 @@ function PulsanteScelta({ attivo, onClick, suggerimento, children }: { attivo: b
     <Button
       size="sm"
       type="button"
-      variant={attivo ? "default" : "outline"}
+      variant="selezione"
       aria-pressed={attivo}
-      className={`w-full justify-start ${attivo ? ATTIVO : ""}`}
+      className="w-full justify-start"
       onClick={onClick}
     >
       {children}

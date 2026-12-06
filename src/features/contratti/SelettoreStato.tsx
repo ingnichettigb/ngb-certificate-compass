@@ -4,6 +4,7 @@
  * @created 2026-10-28
  * @revision 2026-11-05 21:30 - rev 5 - Pulsante «Da completare (N)» (solo se ci sono record da completare) e «Completa uno a uno»
  * @revision 2026-10-28 20:20 - rev 4 - Unificazione con il componente Button (verde standard e attivo)
+ * @revision 2026-12-06 09:40 - rev 6 - Stato selezionato condiviso
  * @description Filtro rapido In forza / Nuovi arrivati / Da completare / In scadenza / Cessati / Senza PDF / Tutti.
  */
 import { type Dipendente, type Attestato } from "@/lib/api";
@@ -51,7 +52,7 @@ export function SelettoreStato({
             size="sm"
             aria-pressed={attivo}
             onClick={() => onCambia(id)}
-            className={attivo ? "bg-emerald-600 text-white border-emerald-700 shadow-md" : ""}
+            variant="selezione"
           >
             {label} ({conteggi[id]})
           </Button>

@@ -3,6 +3,7 @@
  * @path src/features/hr/components/FiltriStatoHr.tsx
  * @created 2024-05-10
  * @revision 2026-10-28 20:20 - rev 2 - Conversione a Button con stile verde unificato
+ * @revision 2026-12-06 09:40 - rev 3 - Filtri con stato selezionato condiviso
  * @description Pulsanti per filtrare gli attestati per stato nel Cruscotto HR.
  */
 import { Button } from "@/components/ui/button";
@@ -19,21 +20,14 @@ export function FiltriStatoHr({
     <div className="flex flex-wrap gap-2">
       {FILTRI.map((f) => {
         const attivo = filtro === f;
-        const eRespinto = f === "Respinto";
         return (
           <Button
             key={f}
             type="button"
             size="sm"
-            variant={eRespinto ? "destructive" : "default"}
+            variant="selezione"
+            aria-pressed={attivo}
             onClick={() => onCambia(f)}
-            className={
-              attivo
-                ? eRespinto
-                  ? "bg-red-600 text-white border-red-700 shadow-md"
-                  : "bg-emerald-600 text-white border-emerald-700 shadow-md"
-                : ""
-            }
           >
             {f}
           </Button>

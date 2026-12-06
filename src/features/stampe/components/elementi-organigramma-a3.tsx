@@ -2,7 +2,8 @@
  * File: elementi-organigramma-a3.tsx
  * Percorso: src/features/stampe/components/elementi-organigramma-a3.tsx
  * Data creazione: 05/12/2026 08:26
- * Revisioni: Rev 1 — 05/12/2026 08:26 — Elementi A3 estratti senza cambiare la tavola.
+ * Revisioni: Rev 2 — 06/12/2026 09:40 — Rimosso formato locale dei bottoni.
+ * Rev 1 — 05/12/2026 08:26 — Elementi A3 estratti senza cambiare la tavola.
  */
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { BloccoOrganigramma, NomeBlocco } from "../organigramma-a3";
@@ -37,7 +38,6 @@ export const STILE_A3 = `
 `;
 
 /** Bottone di scelta attivo: verde scuro con testo bianco (come i pulsanti del pannello filtri). */
-export const ATTIVO = "border-emerald-950 bg-emerald-800 text-white shadow-md hover:border-emerald-950 hover:bg-emerald-900 hover:text-white active:bg-emerald-950 dark:bg-emerald-700";
 
 /** Titolo apribile «Voci aggiuntive»: stile pulsanti verdi (sfondo verdino, bordo verde elettrico). */
 export const TITOLO_VERDE =
