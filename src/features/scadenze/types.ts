@@ -172,6 +172,8 @@ export interface RigaScadenzaDati {
   ciclo: PosizioneCiclo;
   /** Presente solo nelle righe «Da formare» (non nate da un attestato). */
   daFormare?: DatiDaFormare;
+  /** Presente quando il monte ore Lavoratori è stato completato con un corso Evacuazione/Emergenze. */
+  notaIntegrazione?: string;
 }
 
 export type ColonnaSort =

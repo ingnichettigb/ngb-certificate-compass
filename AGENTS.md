@@ -21,3 +21,4 @@
 - Button/menu resting, active, open and checkbox-filter styles use one source, `src/components/ui/stile-bottoni.ts` (usato da Button, SelectTrigger, barra superiore, pillole-filtro); non definire stili di bottone locali — why: all menu states match the top navigation without local palettes.
 
 - Keep print-selection filter presentation in FiltriStampaSelezione; the page owns existing selection state — why: preserve behavior while keeping both modules small.
+- Evacuation-course top-up for worker refresher hours lives in src/features/scadenze/integrazione-evacuazione.ts and runs only on partial-hour Lavoratori groups — why: owner wants it counted only when needed, with a visible note.

@@ -5,6 +5,7 @@
  * Data creazione: 2026-10-15
  * Revisioni:
  * - Rev 9 (05/12/2026 08:25): Mostra il termine calcolato dalla prima nomina.
+ * - Rev 10 (07/12/2026 11:05): Nota quando il monte ore Lavoratori include un corso Evacuazione.
  * - Rev 1 (2026-10-15 10:00): Riga base tabella scadenze.
  * - Rev 2 (2026-11-04 08:40): Colonna N° progressiva e layout fisso.
  * - Rev 3 (2026-11-06 12:00): Riga per lavoratore + corso con ciclo già calcolato; badge di conformità e ore parziali.
@@ -111,6 +112,9 @@ export function RigaScadenza({ riga, numero }: { riga: RigaScadenzaDati; numero?
             <div className="mt-1 text-xs text-muted-foreground">
               Ore già svolte: {ciclo.oreAccumulate}/{ciclo.oreRichieste}
             </div>
+          )}
+          {riga.notaIntegrazione && (
+            <div className="mt-1 text-xs font-medium text-amber-700 dark:text-amber-400">{riga.notaIntegrazione}</div>
           )}
           {ciclo.oreDaVerificare && (
             <div className="mt-1 text-xs text-muted-foreground">Ore da verificare</div>

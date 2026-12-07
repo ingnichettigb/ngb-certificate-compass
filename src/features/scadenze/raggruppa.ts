@@ -14,6 +14,7 @@
  * - Rev 7 (2026-11-22): Ogni attrezzatura (corsi LAV-…) ha un ciclo proprio: il corso base e il suo aggiornamento stanno insieme, ma non si
  *   mescolano né alla formazione del Lavoratore né alle altre attrezzature (stessa macro-categoria «Sicurezza lavoratori»).
  * - Rev 8 (2026-11-27 07:51): Specifico è formazione iniziale; solo aggiornamenti espliciti rinnovano il ciclo, senza raddoppiare la validità.
+ * - Rev 9 (2026-12-07 11:05): Aggiornamento Lavoratori con ore mancanti: integra i corsi Evacuazione solo se servono, con nota.
  */
 import type { Attestato } from "@/lib/api";
 import { codiceRuoloAttrezzatura } from "@/lib/api/codici-ruoli";
@@ -26,6 +27,7 @@ import {
 import { applicaEsenzioneRspp, famigliaAsppRspp, mappaValiditaRspp, oggiIso } from "./esenzioni-rspp";
 import type { RigaScadenzaDati } from "./types";
 import { tolleranzaRitardoMesi } from "./regole-corso";
+import { candidatiEvacuazione, comeAggiornamento, eGruppoLavoratori, notaIntegrazione } from "./integrazione-evacuazione";
 
 /** Accordo Stato-Regioni 17/04/2025: aggiornamento Preposti ogni 2 anni. */
 export const CICLO_PREPOSTI_ANNI = 2;
@@ -178,19 +180,38 @@ export function costruisciRighe(
   for (const [chiave, gruppo] of gruppi) {
     gruppo.sort((a, b) => (a.data_corso ?? "").localeCompare(b.data_corso ?? ""));
     const p = parametriDaGruppo(gruppo);
-    let ciclo = valutaCicloFormativo({
-      attestati: gruppo.filter((a) => eBase(a) || eAggiornamento(a)).map(aAttestatoCiclo),
-      durataCicloAnni: p.durataCicloAnni,
-      oreRichiesteAggiornamento: p.oreRichiesteAggiornamento,
-      decadenzaAnni: p.decadenzaAnni,
-      tolleranzaRitardoMesi: p.tolleranzaRitardoMesi,
-      regimeTransitorio: p.regimeTransitorio,
-      oggi,
-    });
+    const baseCiclo = gruppo.filter((a) => eBase(a) || eAggiornamento(a)).map(aAttestatoCiclo);
+    const valuta = (lista: typeof baseCiclo) =>
+      valutaCicloFormativo({
+        attestati: lista,
+        durataCicloAnni: p.durataCicloAnni,
+        oreRichiesteAggiornamento: p.oreRichiesteAggiornamento,
+        decadenzaAnni: p.decadenzaAnni,
+        tolleranzaRitardoMesi: p.tolleranzaRitardoMesi,
+        regimeTransitorio: p.regimeTransitorio,
+        oggi,
+      });
+    let ciclo = valuta(baseCiclo);
+    let nota: string | undefined;
+    // Lavoratori con ore parziali: i corsi Evacuazione contano solo se servono a completare il monte ore.
+    if (eGruppoLavoratori(chiave) && ciclo.oreAccumulate > 0 && ciclo.oreAccumulate < ciclo.oreRichieste) {
+      const usati: Attestato[] = [];
+      for (const ev of candidatiEvacuazione(tuttiGliAttestati, gruppo[0]?.dipendente_id)) {
+        if (ciclo.dataAncora && (ev.data_corso ?? "") < ciclo.dataAncora) continue;
+        const prova = valuta([...baseCiclo, ...[...usati, ev].map(comeAggiornamento)]);
+        const migliora =
+          (prova.scadenzaEffettiva ?? "") > (ciclo.scadenzaEffettiva ?? "") || prova.oreAccumulate > ciclo.oreAccumulate;
+        if (!migliora) continue;
+        usati.push(ev);
+        ciclo = prova;
+        if (ciclo.oreAccumulate === 0) break; // monte ore raggiunto
+      }
+      if (usati.length > 0) nota = notaIntegrazione(usati);
+    }
     // Preposto + RSPP valido: l'aggiornamento Preposto non è dovuto (il base resta obbligatorio)
     const rsppDelLavoratore = gruppo.some(ePreposto) ? rspp.get(gruppo[0]!.dipendente_id) : undefined;
     if (rsppDelLavoratore) ciclo = applicaEsenzioneRspp(ciclo, rsppDelLavoratore);
-    righe.push({ chiave, attestato: gruppo[gruppo.length - 1]!, attestatiGruppo: gruppo, ciclo });
+    righe.push({ chiave, attestato: gruppo[gruppo.length - 1]!, attestatiGruppo: gruppo, ciclo, ...(nota ? { notaIntegrazione: nota } : {}) });
   }
   return righe;
 }
