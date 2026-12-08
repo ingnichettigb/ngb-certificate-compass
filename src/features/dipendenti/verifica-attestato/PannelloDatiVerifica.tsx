@@ -3,9 +3,11 @@
  * Percorso:      src/features/dipendenti/verifica-attestato/PannelloDatiVerifica.tsx
  * Data creazione: 2026-10-25
  * Revisioni:
+ *   - Rev 3 (08/12/2026 09:25): Informativa di controllo per aggiornamento e Primo Soccorso.
  *   - Rev 1 (2026-10-25 21:35): Pannello dati lavoratore/corso con campi rettificabili.
  *   - Rev 2 (2026-11-26 21:10): Tipo di corso modificabile con SelettoreCorso; al cambio ricalcola la scadenza.
  */
+import { AvvisoAggiornamento } from "@/features/scadenze/informativa/AvvisoAggiornamento";
 import { User, BookOpen, Calendar, Clock } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { useQuery } from "@tanstack/react-query";
@@ -73,6 +75,8 @@ export function PannelloDatiVerifica({
           segnaposto={attestato.tipi_corso?.nome_corso ?? "-- Seleziona corso --"}
         />
       </div>
+
+      <AvvisoAggiornamento cf={dipendente.codice_fiscale} corso={tipiCorso.find((c) => c.id === dati.tipoCorsoId)} esclusoId={attestato.id} dataCorso={dati.dataCorso} />
 
       <div className="space-y-1.5">
         <label className="flex items-center gap-1.5 text-xs font-semibold"><Calendar className="size-3.5 text-primary" /> Data svolgimento corso</label>

@@ -3,9 +3,11 @@
  * Percorso:  src/features/carica/CaricaPage.tsx
  * Data creazione: 2026-09-19
  * Revisioni:
+ *   - Rev 3 (08/12/2026 09:25): Avviso aggiornamento decennale e valutazione Primo Soccorso.
  *   - Rev 2 (2026-10-30 20:25): Passaggio onCambiaClasseConcorso a SezioneDati.
  * Pagina «Carica il tuo attestato»: compone sezioni e hook.
  */
+import { AvvisoAggiornamento } from "@/features/scadenze/informativa/AvvisoAggiornamento";
 import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { IntestazioneCarica } from "./components/IntestazioneCarica";
@@ -66,6 +68,8 @@ export function CaricaPage() {
           onCambiaLivello={modulo.cambiaLivello}
           onScegliCorso={modulo.scegliCorso}
         />
+
+        <AvvisoAggiornamento cf={modulo.anagrafica.codice_fiscale} corso={modulo.corsoSelezionato} dataCorso={modulo.dataCorso} />
 
         <SezioneFoto fronte={modulo.fronte} setFronte={modulo.setFronte} retro={modulo.retro} setRetro={modulo.setRetro} />
 

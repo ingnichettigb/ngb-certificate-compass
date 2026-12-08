@@ -4,7 +4,6 @@
  * Data creaz: 07/11/2026
  * Revisioni:
  *   rev 1 — 07/11/2026 — Estratto da dati-stampa.ts: raggruppamento, etichette e testo delle celle. Nessun cambio di comportamento.
- *   rev 2 — 08/11/2026 — Colonne «Luogo di nascita» e «Data di nascita» (intestazioni e testo delle celle).
  *   rev 3 — 09/11/2026 17:30 — Intestazione e rendering cella per «inSquadra» (Sì / No / —).
  *   rev 4 — 09/11/2026 20:00 — Colonne dell'Organigramma (Squadra, Corso base, Aggiornamento); totale con lavoratori distinti.
  *   rev 5 — 14/11/2026 — Colonna Stato: per il Preposto esonerato dall'aggiornamento (RSPP/ASPP valido) si indica il motivo, non solo «Valido».
@@ -13,6 +12,7 @@
  *   rev 9 — 23/11/2026 13:35 — Stato: senza file scrive solo «File Attestato mancante» (mai «Valido»).
  *   rev 7 — 22/11/2026 — Stato «In scadenza»: nella casella compare anche la data di scadenza («In scadenza – 15/03/2027»).
  *   rev 10 — 23/11/2026 15:35 — Colonna Stato per corsi scaduti: «Da rifare corso base» per Primo Soccorso o decadenza; «Scaduto da aggiornare» per gli altri.
+ *   rev 11 — 08/12/2026 09:25 — Rimosso obbligo automatico di rifare il base Primo Soccorso scaduto.
  */
 import { ETICHETTA_CAMPO } from "@/features/dipendenti/anagrafica-completa";
 import type { CampoAnagrafica } from "@/features/dipendenti/anagrafica-completa";
@@ -134,7 +134,7 @@ function testoStato(r: RigaStampa): string {
   if (r.aggiornamentoSenzaBase) return TESTO_AGGIORNAMENTO_SVOLTO;
   if (r.stato === "in_scadenza" && r.scadenza) return `${ETICHETTA_STATO.in_scadenza} – ${dataIt(r.scadenza)}`;
   if (r.stato === "scaduto") {
-    return r.daRifareBase || r.gruppo === "primo-soccorso"
+    return r.daRifareBase
       ? TESTO_DA_RIFARE_BASE
       : TESTO_SCADUTO_DA_AGGIORNARE;
   }

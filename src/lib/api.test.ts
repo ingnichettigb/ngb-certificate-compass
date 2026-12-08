@@ -1,4 +1,9 @@
 /*
+ * File: api.test.ts
+ * Percorso: src/lib/api.test.ts
+ * Data creazione: non registrata nel file originale
+ * Revisioni:
+ *   rev 1 — 08/12/2026 09:25 — Primo Soccorso tardivo recuperabile, non impone nuovo base.
  * Test di "fotografia" delle funzioni pure di @/lib/api.
  * Descrivono il comportamento ATTUALE: servono a verificare che la suddivisione
  * del file in più moduli non cambi nulla. Importano sempre da "@/lib/api".
@@ -215,10 +220,10 @@ describe("riepilogoIncarichi", () => {
     expect(x.voci.find((v) => v.livello === "Aggiornamento")?.stato).toBe("valido");
   });
 
-  it("Primo Soccorso senza aggiornamenti dopo la scadenza e oltre 4 mesi: scaduto, da rifare il corso base", () => {
+  it("Primo Soccorso senza aggiornamenti: scaduto, valutazione ente senza obbligo automatico", () => {
     const r = riepilogoIncarichi([corso("Primo Soccorso", "Base", "b", "2020-01-10", 12)], new Date(2023, 5, 1));
     expect(ps(r).peggiore).toBe("scaduto");
-    expect(ps(r).daRifareBase).toBe(true);
+    expect(ps(r).daRifareBase).toBe(false);
   });
 
   it("Primo Soccorso scaduto da meno di 4 mesi: scaduto ma recuperabile (non da rifare)", () => {
@@ -227,22 +232,23 @@ describe("riepilogoIncarichi", () => {
     expect(ps(r).daRifareBase).toBe(false);
   });
 
-  it("Primo Soccorso: aggiornamento fatto oltre 4 mesi dalla scadenza non sana nulla", () => {
+  it("Primo Soccorso: aggiornamento oltre 4 mesi è recuperabile", () => {
     const r = riepilogoIncarichi(
       [corso("Primo Soccorso", "Base", "b", "2020-01-10", 12), corso("Primo Soccorso", "Aggiornamento", "a", "2023-06-01", 4)],
       new Date(2024, 0, 1),
     );
-    expect(ps(r).peggiore).toBe("scaduto");
-    expect(ps(r).daRifareBase).toBe(true);
+    expect(ps(r).peggiore).toBe("valido");
+    expect(ps(r).daRifareBase).toBe(false);
   });
 
-  it("Primo Soccorso: aggiornamento entro 4 mesi sana il ciclo e la scadenza resta ancorata al Base", () => {
+  // Senza il vecchio limite si usa il ciclo ordinario: corso nel ciclo 2023–2026, validità fino al termine successivo 2029.
+  it("Primo Soccorso: aggiornamento entro 4 mesi usa il ciclo ordinario ancorato al Base", () => {
     const r = riepilogoIncarichi(
       [corso("Primo Soccorso", "Base", "b", "2020-01-10", 12), corso("Primo Soccorso", "Aggiornamento", "a", "2023-04-01", 4)],
       new Date(2024, 0, 1),
     );
     expect(ps(r).peggiore).toBe("valido");
-    expect(ps(r).voci.find((v) => v.livello === "Aggiornamento")?.attestato?.data_scadenza_calcolata).toBe("2026-01-10");
+    expect(ps(r).voci.find((v) => v.livello === "Aggiornamento")?.attestato?.data_scadenza_calcolata).toBe("2029-01-10");
   });
 
   it("altri corsi (es. Antincendio): l'aggiornamento tardivo sana comunque, senza limite di mesi", () => {

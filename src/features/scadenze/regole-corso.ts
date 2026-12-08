@@ -3,15 +3,13 @@
  * Percorso:  src/features/scadenze/regole-corso.ts
  * Creato:    12/11/2026
  * Regole particolari per tipo di corso, lette in un solo punto: oggi la tolleranza sul ritardo dell'aggiornamento.
- * Primo Soccorso: l'aggiornamento fatto oltre 4 mesi dalla scadenza non sana più nulla (decade tutto, si rifà il corso base).
+ * Primo Soccorso: il solo ritardo non impone di ripetere il base; valutazione a cura dell’ente.
  * Il dato è la colonna facoltativa `tipi_corso.tolleranza_ritardo_mesi` (NULL = nessun limite). Finché la colonna non esiste
  * nel database vale la regola predefinita qui sotto, così il programma funziona anche prima dell'adeguamento del database.
  * Revisioni:
  *   rev 1 — 12/11/2026 — Prima stesura.
+ *   rev 2 — 08/12/2026 09:20 — Rimosso il limite automatico Primo Soccorso, anche se presente nel catalogo.
  */
-
-/** Tolleranza predefinita del Primo Soccorso (mesi dopo la scadenza). Da verificare sulla normativa/accordo vigente. */
-export const TOLLERANZA_PRIMO_SOCCORSO_MESI = 4;
 
 type TipoCorsoRegole = {
   macro_categoria?: string | null;
@@ -29,10 +27,11 @@ export function eCorsoPrimoSoccorso(tc: TipoCorsoRegole): boolean {
 /**
  * Mesi di tolleranza sul ritardo per il tipo di corso, oppure null se non c'è alcun limite.
  * - colonna presente (anche NULL): vale il dato del catalogo;
- * - colonna assente (undefined): regola predefinita (Primo Soccorso = 4 mesi).
+ * - Primo Soccorso: nessun automatismo per solo ritardo, indipendentemente dal vecchio dato.
  */
 export function tolleranzaRitardoMesi(tc: TipoCorsoRegole): number | null {
+  if (eCorsoPrimoSoccorso(tc)) return null;
   const grezzo = (tc as { tolleranza_ritardo_mesi?: number | null } | null | undefined)?.tolleranza_ritardo_mesi;
   if (grezzo !== undefined) return grezzo === null ? null : Number(grezzo);
-  return eCorsoPrimoSoccorso(tc) ? TOLLERANZA_PRIMO_SOCCORSO_MESI : null;
+  return null;
 }

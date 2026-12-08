@@ -2,6 +2,8 @@
  * File:      colonne-spostabili.test.tsx
  * Percorso:  src/features/stampe/components/colonne-spostabili.test.tsx
  * Data creaz: 08/11/2026
+ * Revisioni:
+ *   rev 1 — 08/12/2026 09:35 — Simulazione DataTransfer completa, come nel browser, senza errori non gestiti.
  * Verifica lo spostamento delle colonne (trascinamento dell'intestazione e frecce nel «+»), l'ordine ricordato,
  * la barra Tutti / Solo docenti / Solo ATA e che senza le nuove proprietà nulla cambi.
  */
@@ -78,7 +80,7 @@ describe("trascinamento dell'intestazione", () => {
     const onSposta = vi.fn();
     const { container } = render(<TabellaStampa righe={righe} colonne={colonne} onSposta={onSposta} />);
     const dati = new Map<string, string>();
-    const dataTransfer = { setData: (k: string, v: string) => void dati.set(k, v), getData: (k: string) => dati.get(k) ?? "", effectAllowed: "", dropEffect: "" };
+    const dataTransfer = { get types() { return [...dati.keys()]; }, setData: (k: string, v: string) => void dati.set(k, v), getData: (k: string) => dati.get(k) ?? "", effectAllowed: "", dropEffect: "" };
     const maniglia = screen.getByLabelText("Sposta la colonna Scadenza");
     fireEvent.dragStart(maniglia, { dataTransfer });
     const cf = container.querySelector('th[data-col="cf"]')!;
@@ -90,7 +92,7 @@ describe("trascinamento dell'intestazione", () => {
     const onSposta = vi.fn();
     const { container } = render(<TabellaStampa righe={righe} colonne={colonne} onSposta={onSposta} />);
     const dati = new Map<string, string>();
-    const dataTransfer = { setData: (k: string, v: string) => void dati.set(k, v), getData: (k: string) => dati.get(k) ?? "", effectAllowed: "", dropEffect: "" };
+    const dataTransfer = { get types() { return [...dati.keys()]; }, setData: (k: string, v: string) => void dati.set(k, v), getData: (k: string) => dati.get(k) ?? "", effectAllowed: "", dropEffect: "" };
     fireEvent.dragStart(screen.getByLabelText("Sposta la colonna Codice fiscale"), { dataTransfer });
     fireEvent.drop(container.querySelector('th[data-col="cf"]')!, { dataTransfer });
     expect(onSposta).not.toHaveBeenCalled();

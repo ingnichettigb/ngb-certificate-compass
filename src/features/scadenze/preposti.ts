@@ -3,6 +3,7 @@
  * Percorso:  src/features/scadenze/preposti.ts
  * Data creazione: 2026-11-06
  * Revisioni:
+ * - Rev 6 (08/12/2026 09:25): Propagata la decadenza del ciclo alle stampe e alla scheda.
  * - Rev 1 (2026-11-06 18:00): Applica la scadenza del motore dei cicli ai corsi Preposto, così che scheda dipendente
  *   e stampe mostrino la stessa data e lo stesso stato della pagina Scadenze (regime transitorio 19/05/2026).
  * - Rev 2 (2026-11-10): L'RSPP valido del lavoratore esonera dall'aggiornamento Preposto (esenzioni-rspp.ts).
@@ -76,7 +77,7 @@ export function applicaScadenzaCicli(attestati: Attestato[], oggi: Date = new Da
       scadenza: riga.ciclo.scadenzaEffettiva,
       esenzione,
       ultimaEvidenza: riga.ciclo.dataUltimaEvidenza,
-      daRifareBase: !!riga.ciclo.decadutoPerRitardo,
+      daRifareBase: riga.ciclo.richiedeNuovoCorsoBase,
       limiteRecupero: riga.ciclo.limiteRecupero ?? null,
     });
   }

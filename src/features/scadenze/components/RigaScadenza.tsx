@@ -4,6 +4,7 @@
  * Revisione: 8 — 28/11/2026 10:01
  * Data creazione: 2026-10-15
  * Revisioni:
+ * - Rev 11 (08/12/2026 09:20): Informativa nominativa stampabile e valutazione ente Primo Soccorso.
  * - Rev 9 (05/12/2026 08:25): Mostra il termine calcolato dalla prima nomina.
  * - Rev 10 (07/12/2026 11:05): Nota quando il monte ore Lavoratori include un corso Evacuazione.
  * - Rev 1 (2026-10-15 10:00): Riga base tabella scadenze.
@@ -15,6 +16,9 @@
  * Rev 12/11/2026 — Mostra il limite di recupero (Primo Soccorso) e «rifare il corso base» se decaduto per ritardo.
  * - Rev 8 (28/11/2026 10:01): Righe «Da formare»: corso atteso senza data corso, «Da svolgere entro…» al posto della scadenza, badge rosso «Da formare».
  */
+import { InformativaFormazione } from "../informativa/InformativaFormazione";
+import { eCorsoPrimoSoccorso } from "../regole-corso";
+import { NOTA_PRIMO_SOCCORSO } from "../informativa/testi-informativa";
 import { useState } from "react";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import { formatData } from "@/lib/api";
@@ -98,6 +102,13 @@ export function RigaScadenza({ riga, numero }: { riga: RigaScadenzaDati; numero?
             oreAccumulate={ciclo.oreAccumulate}
             oreRichieste={ciclo.oreRichieste}
           />
+          {ciclo.stato === "decaduto" && !ciclo.decadutoPerRitardo && ciclo.dataUltimaEvidenza && <InformativaFormazione riga={riga} tipo="decadenza" />}
+          {eCorsoPrimoSoccorso(a.tipi_corso) && scaduta && (
+            <div className="mt-1 text-xs">
+              <p className="text-muted-foreground print:block hidden">{NOTA_PRIMO_SOCCORSO}</p>
+              <span className="print:hidden"><InformativaFormazione riga={riga} tipo="primo-soccorso" /></span>
+            </div>
+          )}
           {ciclo.stato === "scaduto_sanabile" && ciclo.limiteRecupero && (
             <div className="mt-1 text-xs text-muted-foreground">
               Recuperabile con aggiornamento entro il {formatData(ciclo.limiteRecupero)}
@@ -157,7 +168,7 @@ function BadgeStatoConformita({
     case "scaduto_sanabile":
       return (
         <span className="inline-flex items-center rounded-full border border-destructive/30 bg-destructive/10 px-2 py-0.5 text-xs font-medium text-destructive">
-          Scaduto (sanabile con agg.)
+          Scaduto da aggiornare
         </span>
       );
     case "decaduto":

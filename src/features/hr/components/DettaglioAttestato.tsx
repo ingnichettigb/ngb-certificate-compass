@@ -3,6 +3,7 @@
  * Percorso:      src/features/hr/components/DettaglioAttestato.tsx
  * Data creazione: 2026-10-22
  * Revisioni:
+ *   - Rev 7 (08/12/2026 09:25): Avviso sullo storico prima dell’aggiornamento e nota Primo Soccorso.
  *   - Rev 1 (2026-10-22 10:00): Creazione pannello dettaglio attestato HR con form e anteprima.
  *   - Rev 2 (2026-10-28 11:35): Collegamento dell'azione onScollegaLink per rimuovere link non validi.
  *   - Rev 3 (2026-10-28 11:22): Supporto codice corso per i filtri rapidi in CampiValidazione.
@@ -10,6 +11,7 @@
  *   - Rev 5 (2026-10-28 14:15): Collegamento azione onApprovaERinomina per rinomina e sostituzione link.
  *   - Rev 6 (2026-10-29 13:25): Collegamento «Sdoppia corso cumulativo».
  */
+import { AvvisoAggiornamento } from "@/features/scadenze/informativa/AvvisoAggiornamento";
 import { ImageViewer } from "@/components/ImageViewer";
 import { type Attestato, type TipoCorso } from "@/lib/api";
 import { AnagraficaAttestato } from "./AnagraficaAttestato";
@@ -47,6 +49,7 @@ export function DettaglioAttestato({
           note={decisione.note}
           setNote={decisione.setNote}
         />
+        <AvvisoAggiornamento cf={attestato.codice_fiscale} corso={corsi.find((c) => c.id === decisione.tipoCorsoId)} esclusoId={attestato.id} dataCorso={decisione.dataCorso} />
         <OpzioneEmail
           email={d?.email}
           haEmail={decisione.haEmail}

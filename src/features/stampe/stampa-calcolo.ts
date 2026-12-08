@@ -4,7 +4,6 @@
  * Data creaz: 07/11/2026
  * Revisioni:
  *   rev 1 — 07/11/2026 — Estratto da dati-stampa.ts: calcolo delle righe (per attestato e per lavoratore). Nessun cambio di comportamento.
- *   rev 5 — 09/11/2026 20:00 — Allineata la chiamata a formazionePerLavoratore (attestati, oggi) alla sua definizione.
  *   rev 6 — 11/11/2026 10:45 — «In squadra» anche per la squadra di evacuazione (gruppo «evacuazione»).
  *   rev 7 — 11/11/2026 17:30 — Filtro «Stato lavoratore»: righeMancanti, calcolaRighe e calcolaRigheLavoratori usano includeLavoratorePerStato.
  *   rev 8 — 14/11/2026 — calcolaRighe passa alla riga l'esonero RSPP/ASPP dal Preposto (esenzioneRspp).
@@ -14,6 +13,7 @@
  *   rev 11 — 22/11/2026 — Le righe per attestato portano la data di assunzione dall'anagrafica (colonna «Data assunzione» scelta dal «+»).
  *   rev 12 — 23/11/2026 14:15 — righeMancanti e righeMancaBase impostano nome «Corso base – ...» e testoManca «MANCA» in rosso.
  *   rev 13 — 23/11/2026 15:35 — RigaStampa propaga daRifareBase da applicaScadenzaCicli e per Primo Soccorso scaduto.
+ *   rev 14 — 08/12/2026 09:20 — Primo Soccorso scaduto non impone automaticamente di rifare il base.
  */
 import { statoRegistrato } from "@/lib/api/attestati";
 import type { Attestato, Dipendente, TipoCorso } from "@/lib/api";
@@ -204,8 +204,7 @@ export function calcolaRighe(
       const g = assegnaGruppoArgomento(tc ?? {});
       const { stato, giorni } = statoValidita(a.data_scadenza_calcolata, oggi);
       const aVal = a as AttestatoValutato;
-      const ePrimoSoccorso = g.chiave === "primo-soccorso";
-      const daRifareBase = Boolean(aVal.daRifareBase || (ePrimoSoccorso && stato === "scaduto"));
+      const daRifareBase = Boolean(aVal.daRifareBase);
       return {
         id: a.id,
         dipendenteId: d.id,

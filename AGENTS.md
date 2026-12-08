@@ -22,3 +22,6 @@
 
 - Keep print-selection filter presentation in FiltriStampaSelezione; the page owns existing selection state — why: preserve behavior while keeping both modules small.
 - Evacuation-course top-up for worker refresher hours lives in src/features/scadenze/integrazione-evacuazione.ts and runs only on partial-hour Lavoratori groups — why: owner wants it counted only when needed, with a visible note.
+
+- Keep training notices and printable texts in src/features/scadenze/informativa and reuse them in HR, upload and document verification — one source separates verified legal quotations from operational conclusions.
+- Read notice history by the selected worker’s fiscal code and exclude the candidate certificate; evaluate at the candidate course date — filtered HR queues and the candidate itself cannot establish prior training credit.

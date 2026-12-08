@@ -4,6 +4,7 @@
  * Creato:    12/11/2026
  * Verifica la tolleranza sul ritardo per tipo di corso e la sua applicazione nel raggruppamento degli attestati.
  * Revisioni:
+ *   rev 2 — 08/12/2026 09:25 — Primo Soccorso senza limite automatico anche con vecchio valore nel catalogo.
  *   rev 1 — 12/11/2026 — Prima stesura.
  */
 import { describe, expect, it } from "vitest";
@@ -12,9 +13,12 @@ import { eCorsoPrimoSoccorso, tolleranzaRitardoMesi } from "./regole-corso";
 import { applicaScadenzaCicli, attestatiCorrenti } from "./preposti";
 
 describe("tolleranzaRitardoMesi", () => {
-  it("Primo Soccorso: 4 mesi (regola predefinita se la colonna non esiste ancora)", () => {
-    expect(tolleranzaRitardoMesi({ macro_categoria: "Primo Soccorso" })).toBe(4);
+  it("Primo Soccorso: nessun obbligo automatico per solo ritardo", () => {
+    expect(tolleranzaRitardoMesi({ macro_categoria: "Primo Soccorso" })).toBeNull();
     expect(eCorsoPrimoSoccorso({ macro_categoria: "Primo Soccorso" })).toBe(true);
+  });
+  it("ignora il vecchio limite Primo Soccorso nel catalogo", () => {
+    expect(tolleranzaRitardoMesi({ macro_categoria: "Primo Soccorso", tolleranza_ritardo_mesi: 4 } as never)).toBeNull();
   });
   it("il defibrillatore (BLSD) non è Primo Soccorso", () => {
     expect(eCorsoPrimoSoccorso({ macro_categoria: "Defibrillatore", nome_corso: "BLSD" })).toBe(false);
