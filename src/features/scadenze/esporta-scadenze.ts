@@ -7,6 +7,7 @@
  * Usa l'esportatore comune delle tabelle (nome file 030ArchAttestati_AAMMGGhhmm_<nome>.<estensione>).
  * Revisioni:
  * - Rev 4 (05/12/2026 08:25): Esporta il termine da prima nomina, non la data di assunzione.
+ * - Rev 5 (10/12/2026 18:50): Prime colonne anagrafiche: Cognome, Nome, classe, Codice Fiscale, Nato a, Nato il (senza N°).
  * - Rev 1 (28/11/2026 09:11): Prima stesura.
  * - Rev 2 (28/11/2026 10:01): Righe «Da formare»: stato «Da formare», «Da svolgere entro…» al posto della scadenza, nota «Nessun attestato registrato».
  * - Rev 3 (04/12/2026 20:35): «vista» accetta il testo delle spunte scelte.
@@ -18,6 +19,7 @@ import {
   type FormatoEsportazione,
   type TabellaDaEsportare,
 } from "@/components/tabella-comune/esporta-tabella";
+import { etichettaClasse } from "@/features/insegnamento/classi-concorso";
 import { testoDaSvolgere } from "./da-formare";
 import type { RigaScadenzaDati, StatoConformita } from "./types";
 
@@ -61,9 +63,12 @@ function noteRiga(r: RigaScadenzaDati): string {
 export function tabellaScadenze(righe: RigaScadenzaDati[], { vista, ruoloNome }: OpzioniEsportaScadenze): TabellaDaEsportare {
   const conRuolo = !!ruoloNome;
   const intestazioni = [
-    "N°",
-    "Dipendente",
-    "Codice fiscale",
+    "Cognome",
+    "Nome",
+    "classe",
+    "Codice Fiscale",
+    "Nato a",
+    "Nato il",
     "Reparto",
     ...(conRuolo ? ["Ruolo"] : []),
     "Corso",
@@ -77,12 +82,16 @@ export function tabellaScadenze(righe: RigaScadenzaDati[], { vista, ruoloNome }:
     nomeBase: ["scadenze", ruoloNome ? nomeBaseDa(ruoloNome) : "", nomeBaseDa(vista)].filter(Boolean).join("-"),
     foglio: "Scadenze",
     intestazioni,
-    righe: righe.map((r, i) => {
+    righe: righe.map((r) => {
       const a = r.attestato;
+      const d = a.dipendenti;
       return [
-        i + 1,
-        `${a.dipendenti?.cognome ?? ""} ${a.dipendenti?.nome ?? ""}`.trim(),
-        a.codice_fiscale,
+        d?.cognome ?? "",
+        d?.nome ?? "",
+        etichettaClasse(d?.classe_concorso),
+        a.codice_fiscale || d?.codice_fiscale || "",
+        d?.luogo_nascita ?? "",
+        d?.data_nascita ? formatData(d.data_nascita) : "",
         a.dipendenti?.reparto ?? "",
         ...(conRuolo ? [ruoloNome] : []),
         a.tipi_corso?.nome_corso ?? "",
