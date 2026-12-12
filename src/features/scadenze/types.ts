@@ -4,6 +4,7 @@
  * Revisione: 8 — 04/12/2026 20:35
  * Data creazione: 2026-10-15
  * Revisioni:
+ * - Rev 10 (12/12/2026 17:40): Colonna di ordinamento «documento».
  * - Rev 9 (05/12/2026 08:25): Termine da formare distinto da assunzione e prima nomina.
  * - Rev 1 (2026-10-15 10:00): Struttura base tipi per la pagina Scadenze.
  * - Rev 2 (2026-11-06 12:00): Stati di conformità ciclo, decadenza, monte ore frazionato e riga raggruppata.
@@ -177,7 +178,7 @@ export interface RigaScadenzaDati {
 }
 
 export type ColonnaSort =
-  "dipendente" | "codice_fiscale" | "reparto" | "corso" | "data_corso" | "scadenza" | "stato" | "ruolo";
+  "dipendente" | "codice_fiscale" | "reparto" | "corso" | "data_corso" | "scadenza" | "stato" | "ruolo" | "documento";
 
 export type { DirezioneSort } from "@/components/IntestazioneOrdinabile";
 

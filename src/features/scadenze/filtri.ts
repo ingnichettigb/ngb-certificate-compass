@@ -14,6 +14,7 @@
  * - Rev 6 (28/11/2026 10:01): Vista «Da formare / Mancanti»: parte dalle righe già calcolate (parametro «righeDaFormare») invece che dagli
  *   attestati; reparto, ruolo, corso, ricerca e ordinamento valgono come per le altre viste. Le altre viste non cambiano.
  * - Rev 7 (02/12/2026 09:25): Lavoratori cessati esclusi di default (parametro «includiCessati»).
+ * - Rev 9 (12/12/2026 17:40): Filtro «soloSenzaLink» e ordinamento «documento».
  * - Rev 8 (04/12/2026 20:35): Parametro facoltativo «selezione» (spunte cumulative): unisce le righe «Da formare» a quelle degli attestati
  *   e tiene le righe che soddisfano almeno una spunta; senza «selezione» vale ancora «vista».
  */
@@ -131,6 +132,7 @@ export function filtraScadenze({
   righeDaFormare = [],
   includiCessati = false,
   selezione,
+  soloSenzaLink = false,
 }: {
   attestati: Attestato[];
   vista: Vista;
@@ -153,6 +155,8 @@ export function filtraScadenze({
   includiCessati?: boolean;
   /** Spunte cumulative del periodo: se presente sostituisce «vista». */
   selezione?: PeriodoScadenza[];
+  /** true = solo righe senza file attestato collegato (compresi i «Da formare»). */
+  soloSenzaLink?: boolean;
 }): RigaScadenzaDati[] {
   const ruolo = ruoloSelezionato !== TUTTI ? ruoliCatalogo.find((r) => r.id === ruoloSelezionato) : undefined;
   // Ruolo scelto ma non (più) nel catalogo: nessun risultato, mai l'elenco completo per errore.
@@ -176,6 +180,7 @@ export function filtraScadenze({
 
   const filtrate = righe.flatMap((r): RigaScadenzaDati[] => {
     if (!includiCessati && r.attestato.dipendenti?.stato_lavoratore === "cessato") return [];
+    if (soloSenzaLink && !r.daFormare && r.attestato.url_foto_fronte?.trim()) return [];
     const rep = (r.attestato.dipendenti?.reparto ?? "").trim().toLowerCase();
     if (reparto !== TUTTI && rep !== reparto.toLowerCase()) return [];
 
@@ -275,6 +280,12 @@ export function filtraScadenze({
         if (cmp === 0) cmp = (rangoRuolo.get(x) ?? 1) - (rangoRuolo.get(y) ?? 1);
         if (cmp === 0) cmp = testo(x.ciclo.dataAncora ?? a.data_corso ?? "", y.ciclo.dataAncora ?? b.data_corso ?? "");
         if (cmp === 0) cmp = testo(x.ciclo.scadenzaEffettiva ?? "9999-12-31", y.ciclo.scadenzaEffettiva ?? "9999-12-31");
+        break;
+      }
+      case "documento": {
+        // Prima chi manca del file, poi i «Da formare», poi chi ha il file.
+        const rango = (r: RigaScadenzaDati) => (r.daFormare ? 1 : r.attestato.url_foto_fronte?.trim() ? 2 : 0);
+        cmp = rango(x) - rango(y);
         break;
       }
       default:

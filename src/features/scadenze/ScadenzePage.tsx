@@ -9,6 +9,7 @@
  *   l'intestazione riporta reparto, ruolo e corso scelti.
  * - Rev 4 (28/11/2026 10:01): Vista «Da formare / Mancanti»: messaggio di elenco vuoto dedicato; Esporta e Stampa includono le righe.
  * - Rev 5 (02/12/2026 09:25): Collegata la spunta «Includi cessati / non in servizio».
+ * - Rev 7 (12/12/2026 17:40): Collegata la spunta «Solo senza link attestato».
  * - Rev 6 (04/12/2026 20:35): Periodo a spunte cumulative (selezione / setSelezione).
  */
 import { Loader2, Printer } from "lucide-react";
@@ -47,6 +48,8 @@ export function ScadenzePage() {
     setSoloIncarichiAssegnati,
     includiCessati,
     setIncludiCessati,
+    soloSenzaLink,
+    setSoloSenzaLink,
   } = useScadenze();
 
   const dettaglio = [
@@ -80,6 +83,8 @@ export function ScadenzePage() {
           setSoloIncarichiAssegnati={setSoloIncarichiAssegnati}
           includiCessati={includiCessati}
           setIncludiCessati={setIncludiCessati}
+          soloSenzaLink={soloSenzaLink}
+          setSoloSenzaLink={setSoloSenzaLink}
         />
 
         {/* Esporta e stampa l'elenco così com'è filtrato e ordinato */}

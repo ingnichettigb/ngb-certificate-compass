@@ -13,6 +13,7 @@
  * - Rev 7 (02/12/2026 10:30): La spunta cessati vale anche per «Da formare / Mancanti».
  * - Rev 8 (04/12/2026 20:35): Il menù periodo diventa a spunte cumulative («selezione»): Da formare, Scaduti, 60 gg, 90 gg, 1 anno.
  *   Con «Da formare» insieme ad altre spunte le righe si uniscono; il menù Corso propone i corsi di entrambe le parti.
+ * - Rev 9 (12/12/2026 17:40): Spunta «Solo senza link attestato».
  * - Rev 6 (02/12/2026 09:25): Spunta «Includi cessati / non in servizio» (spenta di default: solo lavoratori in servizio).
  */
 import { useMemo, useState } from "react";
@@ -41,6 +42,7 @@ export function useScadenze() {
   const [sortDir, setSortDir] = useState<DirezioneSort>("asc");
   const [soloIncarichiAssegnati, setSoloIncarichiAssegnati] = useState(true);
   const [includiCessati, setIncludiCessati] = useState(false);
+  const [soloSenzaLink, setSoloSenzaLink] = useState(false);
 
   const { data: attestati = [], isLoading: loadingAttestati } = useQuery({
     queryKey: ["attestati", "Tutti"],
@@ -130,8 +132,9 @@ export function useScadenze() {
         regole,
         righeDaFormare,
         includiCessati,
+        soloSenzaLink,
       }),
-    [attestati, selezione, q, reparto, ruoloSelezionato, corsoSelezionato, sortCol, sortDir, soloIncarichiAssegnati, ruoliCatalogo, assegnazioni, regole, righeDaFormare, includiCessati],
+    [soloSenzaLink, attestati, selezione, q, reparto, ruoloSelezionato, corsoSelezionato, sortCol, sortDir, soloIncarichiAssegnati, ruoliCatalogo, assegnazioni, regole, righeDaFormare, includiCessati],
   );
 
   return {
@@ -159,5 +162,7 @@ export function useScadenze() {
     setSoloIncarichiAssegnati,
     includiCessati,
     setIncludiCessati,
+    soloSenzaLink,
+    setSoloSenzaLink,
   };
 }

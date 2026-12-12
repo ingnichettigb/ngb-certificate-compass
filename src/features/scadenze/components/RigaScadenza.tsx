@@ -4,6 +4,7 @@
  * Revisione: 8 — 28/11/2026 10:01
  * Data creazione: 2026-10-15
  * Revisioni:
+ * - Rev 12 (12/12/2026 17:40): Colonna «Documento» (Vedi / Manca file).
  * - Rev 11 (08/12/2026 09:20): Informativa nominativa stampabile e valutazione ente Primo Soccorso.
  * - Rev 9 (05/12/2026 08:25): Mostra il termine calcolato dalla prima nomina.
  * - Rev 10 (07/12/2026 11:05): Nota quando il monte ore Lavoratori include un corso Evacuazione.
@@ -25,6 +26,7 @@ import { formatData } from "@/lib/api";
 import type { RigaScadenzaDati, StatoConformita } from "../types";
 import { testoDaSvolgere } from "../da-formare";
 import { LineaCicloFormativo } from "./LineaCicloFormativo";
+import { CellaDocumento } from "./CellaDocumento";
 
 export function RigaScadenza({ riga, numero }: { riga: RigaScadenzaDati; numero?: number }) {
   const [aperto, setAperto] = useState(false);
@@ -131,10 +133,13 @@ export function RigaScadenza({ riga, numero }: { riga: RigaScadenzaDati; numero?
             <div className="mt-1 text-xs text-muted-foreground">Ore da verificare</div>
           )}
         </td>
+        <td className="px-3 py-2 print:hidden">
+          <CellaDocumento riga={riga} />
+        </td>
       </tr>
       {aperto && haLinea && (
         <tr className="bg-muted/10">
-          <td colSpan={8} className="px-4 py-3">
+          <td colSpan={9} className="px-4 py-3">
             <LineaCicloFormativo riga={riga} />
           </td>
         </tr>

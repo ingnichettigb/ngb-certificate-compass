@@ -46,7 +46,7 @@ const righe = filtraScadenze({
 describe("tabellaScadenze", () => {
   it("una riga per riga mostrata, nello stesso ordine, con date in formato italiano", () => {
     const t = tabellaScadenze(righe, { vista: "Scaduti" });
-    expect(t.intestazioni).toEqual(["Cognome", "Nome", "classe", "Codice Fiscale", "Nato a", "Nato il", "Reparto", "Corso", "Data corso", "Ancora Base", "Scadenza", "Stato", "Note"]);
+    expect(t.intestazioni).toEqual(["Cognome", "Nome", "classe", "Codice Fiscale", "Nato a", "Nato il", "Reparto", "Corso", "Data corso", "Ancora Base", "Scadenza", "Stato", "File presente", "Note"]);
     expect(t.righe.map((r) => r[0])).toEqual(["ROSSI", "BIANCHI"]);
     expect(t.righe[0]!.slice(1, 6)).toEqual(["Mario", "A027", "CF1", "CREMONA", "05/01/1980"]);
     expect(t.righe[0]![8]).toBe("10/01/2021");
@@ -55,8 +55,10 @@ describe("tabellaScadenze", () => {
   });
   it("riporta «Manca attestato» tra le note", () => {
     const t = tabellaScadenze(righe, { vista: "Scaduti" });
-    expect(t.righe[0]![12]).toBe("");
-    expect(String(t.righe[1]![12])).toContain("Manca attestato");
+    expect(t.righe[0]![12]).toBe("Sì");
+    expect(t.righe[1]![12]).toBe("No");
+    expect(t.righe[0]![13]).toBe("");
+    expect(String(t.righe[1]![13])).toContain("Manca attestato");
   });
   it("con un ruolo aggiunge la colonna Ruolo e il nome del ruolo al file", () => {
     const t = tabellaScadenze(righe, { vista: "Scaduti o in scadenza (90 gg)", ruoloNome: "Addetto antincendio" });

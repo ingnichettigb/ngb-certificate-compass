@@ -6,6 +6,7 @@
  * Esportazione (Excel o CSV) dell'elenco mostrato nella pagina Scadenze, con le stesse righe e lo stesso ordine dello schermo.
  * Usa l'esportatore comune delle tabelle (nome file 030ArchAttestati_AAMMGGhhmm_<nome>.<estensione>).
  * Revisioni:
+ * - Rev (12/12/2026 17:40): Colonna «File presente» (Sì/No).
  * - Rev 4 (05/12/2026 08:25): Esporta il termine da prima nomina, non la data di assunzione.
  * - Rev 5 (10/12/2026 18:50): Prime colonne anagrafiche: Cognome, Nome, classe, Codice Fiscale, Nato a, Nato il (senza N°).
  * - Rev 1 (28/11/2026 09:11): Prima stesura.
@@ -76,6 +77,7 @@ export function tabellaScadenze(righe: RigaScadenzaDati[], { vista, ruoloNome }:
     "Ancora Base",
     "Scadenza",
     "Stato",
+    "File presente",
     "Note",
   ];
   return {
@@ -103,6 +105,7 @@ export function tabellaScadenze(righe: RigaScadenzaDati[], { vista, ruoloNome }:
             ? formatData(r.ciclo.scadenzaEffettiva)
             : "Non scade",
         ETICHETTA_STATO[r.ciclo.stato],
+        r.daFormare ? "" : a.url_foto_fronte?.trim() ? "Sì" : "No",
         noteRiga(r),
       ];
     }),

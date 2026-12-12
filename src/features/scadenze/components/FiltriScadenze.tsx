@@ -12,9 +12,10 @@
  * - Rev 4 (28/11/2026 10:01): Nuova voce «Da formare / Mancanti» nel menù periodo (dopo «Scaduti»).
  * - Rev 5 (02/12/2026 09:25): Spunta «Includi cessati / non in servizio» (spenta di default).
  * - Rev 6 (04/12/2026 20:35): Il menù periodo diventa SelettorePeriodo (spunte cumulative con spunta «Tutti»).
+ * - Rev 9 (12/12/2026 17:40): Spunta «Solo senza link attestato».
  * - Rev 7 (05/12/2026 09:15): Spunte incarichi/cessati con il formato unico dei bottoni.
  */
-import { Archive, Search, ShieldCheck } from "lucide-react";
+import { Archive, FileX, Search, ShieldCheck } from "lucide-react";
 import { SelettorePeriodo } from "./SelettorePeriodo";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -46,6 +47,8 @@ export function FiltriScadenze({
   setSoloIncarichiAssegnati,
   includiCessati,
   setIncludiCessati,
+  soloSenzaLink,
+  setSoloSenzaLink,
 }: {
   selezione: PeriodoScadenza[];
   setSelezione: (v: PeriodoScadenza[]) => void;
@@ -64,6 +67,8 @@ export function FiltriScadenze({
   setSoloIncarichiAssegnati: (v: boolean) => void;
   includiCessati: boolean;
   setIncludiCessati: (v: boolean) => void;
+  soloSenzaLink: boolean;
+  setSoloSenzaLink: (v: boolean) => void;
 }) {
   return (
   <div className="flex flex-wrap items-center gap-3 print:hidden">
@@ -149,6 +154,15 @@ export function FiltriScadenze({
       <Checkbox checked={includiCessati} onCheckedChange={(v) => setIncludiCessati(Boolean(v))} />
       <Archive className="size-4" />
       <span>Includi cessati / non in servizio</span>
+    </label>
+
+    {/* Solo righe senza file attestato collegato */}
+    <label
+      data-aiuto="Mostra solo le righe senza il file dell'attestato collegato (e chi è da formare)"
+      className={`flex h-9 cursor-pointer select-none items-center gap-2 px-3 text-sm ${STILE_FILTRO_SPUNTA}`}>
+      <Checkbox checked={soloSenzaLink} onCheckedChange={(v) => setSoloSenzaLink(Boolean(v))} />
+      <FileX className="size-4" />
+      <span>Solo senza link attestato</span>
     </label>
   </div>
   );

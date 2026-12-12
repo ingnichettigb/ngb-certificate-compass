@@ -7,6 +7,7 @@
  *   aggiunti test su raggruppamento, decadenza e regola Preposti.
  * - Rev (2026-11-06 18:30): Test del filtro «Solo incarichi attualmente assegnati».
  * - Rev 3 (28/11/2026 09:11): Test del filtro «Ruolo», delle viste «Scaduti o in scadenza» e dell'ordinamento «ruolo».
+ * - Rev 5 (12/12/2026 17:40): Test filtro «Solo senza link attestato» e ordinamento «documento».
  * - Rev 4 (02/12/2026 09:25): Lavoratori cessati esclusi di default, visibili con «includiCessati».
  */
 import { describe, expect, it, vi } from "vitest";
@@ -370,5 +371,24 @@ describe("lavoratori cessati", () => {
   });
   it("con «includiCessati» si vedono anche i cessati", () => {
     expect(filtraScadenze({ ...base, attestati: dati, includiCessati: true }).map((r) => r.attestato.id).sort()).toEqual(["a", "c"]);
+  });
+});
+
+describe("filtraScadenze: solo senza link attestato", () => {
+  const dati = [
+    att("con", "A", "ATA", "X", "2021-10-19", 5, { url_foto_fronte: "f.pdf" }),
+    att("senza", "B", "ATA", "X", "2021-10-19", 5, { url_foto_fronte: null }),
+    att("vuoto", "C", "ATA", "X", "2021-10-19", 5, { url_foto_fronte: "  " }),
+  ];
+  it("con la spunta restano solo gli attestati senza file", () => {
+    const r = filtraScadenze({ ...base, attestati: dati, soloSenzaLink: true });
+    expect(r.map((x) => x.attestato.id).sort()).toEqual(["senza", "vuoto"]);
+  });
+  it("senza la spunta compaiono tutti", () => {
+    expect(filtraScadenze({ ...base, attestati: dati })).toHaveLength(3);
+  });
+  it("ordinamento «documento»: prima chi manca del file", () => {
+    const r = filtraScadenze({ ...base, attestati: dati, sortCol: "documento" });
+    expect(r.at(-1)?.attestato.id).toBe("con");
   });
 });

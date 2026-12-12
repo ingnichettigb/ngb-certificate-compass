@@ -8,6 +8,7 @@
  * - Rev (2026-11-06 16:00): Righe raggruppate (riga={r}, key=r.chiave), colonna ordinabile «Stato», colSpan 8.
  *   Corregge il crash «Cannot destructure property 'attestato' of 'riga' as it is undefined».
  * - Rev 3 (28/11/2026 09:11): Stampa: tabella a tutta altezza e senza scorrimento (classi print:).
+ * - Rev 5 (12/12/2026 17:40): Colonna ordinabile «Documento».
  * - Rev 4 (28/11/2026 10:01): Messaggio di elenco vuoto personalizzabile (parametro facoltativo «messaggioVuoto»).
  */
 import { type ColonnaSort, type DirezioneSort, type RigaScadenzaDati } from "../types";
@@ -40,6 +41,7 @@ export function TabellaScadenze({
             <IntestazioneOrdinabile colonna="data_corso" titolo="Data corso" colonnaAttiva={sortCol} direzione={sortDir} onOrdina={onOrdina} />
             <IntestazioneOrdinabile colonna="scadenza" titolo="Scadenza" colonnaAttiva={sortCol} direzione={sortDir} onOrdina={onOrdina} />
             <IntestazioneOrdinabile colonna="stato" titolo="Stato" colonnaAttiva={sortCol} direzione={sortDir} onOrdina={onOrdina} />
+            <IntestazioneOrdinabile colonna="documento" titolo="Documento" colonnaAttiva={sortCol} direzione={sortDir} onOrdina={onOrdina} />
           </tr>
         </thead>
         <tbody className="divide-y divide-border">
@@ -49,7 +51,7 @@ export function TabellaScadenze({
           {!righe.length && (
             <tr>
               <td
-                colSpan={8}
+                colSpan={9}
                 className="px-3 py-12 text-center text-muted-foreground"
               >
                 {messaggioVuoto}
